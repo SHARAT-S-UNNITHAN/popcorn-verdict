@@ -40,6 +40,8 @@ function sanitizeEntry(raw: Record<string, unknown>): ReviewEntry | null {
     runtime: optionalNumber(raw.runtime),
     posterUrl: optionalStr(raw.posterUrl) ?? null,
     backdropUrl: optionalStr(raw.backdropUrl) ?? null,
+    logoUrl: optionalStr(raw.logoUrl) ?? null,
+    cast: stringList(raw.cast),
     rating: Math.max(0, Math.min(10, ratingRaw)),
     review: str(raw.review),
     spoiler: Boolean(raw.spoiler),

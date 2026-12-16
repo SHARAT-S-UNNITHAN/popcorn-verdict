@@ -17,6 +17,8 @@ export interface ReviewEntry {
   runtime?: number | null;
   posterUrl?: string | null;
   backdropUrl?: string | null;
+  logoUrl?: string | null;
+  cast?: string[];
   rating: number;
   review: string;
   spoiler: boolean;

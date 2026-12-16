@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import tmdbLogo from "./assets/tmdb-logo.svg";
 import {
   EMPTY_CONTENT,
   allGenres,
@@ -58,10 +59,29 @@ function ChevronIcon({ direction }: { direction: "left" | "right" }) {
   );
 }
 
-function HeartIcon() {
+function HeartIcon({ size = 12 }: { size?: number }) {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M12 21s-7.5-4.6-9.6-9.2C.8 8.2 3 4.5 6.6 4.5c2 0 3.7 1.1 5.4 3 1.7-1.9 3.4-3 5.4-3 3.6 0 5.8 3.7 4.2 7.3C19.5 16.4 12 21 12 21z" />
+    </svg>
+  );
+}
+
+function FilmIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5" />
+    </svg>
+  );
+}
+
+function PopcornIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5.5 9.5h13l-1.2 9.8a1.5 1.5 0 0 1-1.5 1.2H8.2a1.5 1.5 0 0 1-1.5-1.2L5.5 9.5Z" />
+      <path d="M5.8 9.5c-.8-1.1-.4-2.6.9-3 .2-1.2 1.4-2 2.6-1.6.7-1 2.1-1.1 3-.3.9-.8 2.3-.7 3 .3 1.2-.4 2.4.4 2.6 1.6 1.3.4 1.7 1.9.9 3" />
+      <path d="M9 13.5c.8.8 1.5 1.2 2 1.2s1.2-.4 2-1.2M13.5 16.5c-.6.5-1.4.5-2 0" />
     </svg>
   );
 }
@@ -72,12 +92,27 @@ function PosterImage({ src, fallback, alt }: { src: string | null | undefined; f
   return <img src={resolved} alt={alt} loading="lazy" onError={() => setFailed(true)} />;
 }
 
-function PosterCard({ entry, onOpen }: { entry: ReviewEntry; onOpen: (entry: ReviewEntry) => void }) {
+function TmdbBrand({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className={`tmdb-brand ${compact ? "compact" : ""}`}>
+      <img src={tmdbLogo} alt="The Movie Database (TMDB)" />
+      <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+    </div>
+  );
+}
+
+function PosterCard({ entry, onOpen, rank }: { entry: ReviewEntry; onOpen: (entry: ReviewEntry) => void; rank?: number }) {
   const art = generatedPoster(entry.title, entry.year, entry.id);
   return (
-    <button type="button" className="poster-card" onClick={() => onOpen(entry)} aria-label={`Open review of ${entry.title}`}>
+    <button type="button" className={`poster-card ${rank ? "is-ranked" : ""}`} onClick={() => onOpen(entry)} aria-label={`Open review of ${entry.title}`}>
+      {rank ? <span className="poster-rank" aria-hidden="true">{rank}</span> : null}
       <div className="poster-frame">
         <PosterImage src={entry.posterUrl} fallback={art} alt={`${entry.title} poster`} />
+        <div className="poster-overlay" aria-hidden="true">
+          <span className="poster-cta">
+            <PlayIcon /> Read review
+          </span>
+        </div>
         <span className="poster-rating">
           <StarIcon size={11} />
           {formatRating(entry.rating)}
@@ -89,15 +124,29 @@ function PosterCard({ entry, onOpen }: { entry: ReviewEntry; onOpen: (entry: Rev
         ) : null}
         {entry.spoiler ? <span className="poster-spoiler">Spoilers</span> : null}
       </div>
-      <span className="poster-title">{entry.title}</span>
-      <span className="poster-sub">
-        {[entry.year, entry.genres[0]].filter(Boolean).join(" · ") || "Review"}
+      <span className="poster-info">
+        <span className="poster-title">{entry.title}</span>
+        <span className="poster-sub">
+          {[entry.year, entry.genres[0]].filter(Boolean).join(" · ") || "Review"}
+        </span>
       </span>
     </button>
   );
 }
 
-function Shelf({ title, entries, onOpen, accent }: { title: string; entries: ReviewEntry[]; onOpen: (entry: ReviewEntry) => void; accent?: string }) {
+function Shelf({
+  title,
+  entries,
+  onOpen,
+  accent,
+  ranked = false,
+}: {
+  title: string;
+  entries: ReviewEntry[];
+  onOpen: (entry: ReviewEntry) => void;
+  accent?: string;
+  ranked?: boolean;
+}) {
   const trackRef = useRef<HTMLDivElement>(null);
   const scrollBy = (direction: number) => {
     const track = trackRef.current;
@@ -111,7 +160,7 @@ function Shelf({ title, entries, onOpen, accent }: { title: string; entries: Rev
         <div className="shelf-title-wrap">
           {accent ? <span className="shelf-accent">{accent}</span> : null}
           <h2>{title}</h2>
-          <span className="shelf-count">{entries.length}</span>
+          <span className="shelf-count">{entries.length} titles</span>
         </div>
         <div className="shelf-arrows">
           <button type="button" onClick={() => scrollBy(-1)} aria-label={`Scroll ${title} left`}>
@@ -122,9 +171,9 @@ function Shelf({ title, entries, onOpen, accent }: { title: string; entries: Rev
           </button>
         </div>
       </div>
-      <div className="shelf-track" ref={trackRef}>
-        {entries.map((entry) => (
-          <PosterCard key={entry.id} entry={entry} onOpen={onOpen} />
+      <div className={`shelf-track ${ranked ? "ranked-track" : ""}`} ref={trackRef}>
+        {entries.map((entry, index) => (
+          <PosterCard key={entry.id} entry={entry} onOpen={onOpen} rank={ranked && index < 10 ? index + 1 : undefined} />
         ))}
       </div>
     </section>
@@ -146,11 +195,27 @@ function UpcomingCard({ film }: { film: UpcomingFilm }) {
         ) : null}
         <span className="poster-soon">In cinemas</span>
       </div>
-      <span className="poster-title">{film.title}</span>
-      <span className="poster-sub">
-        {[film.language ? languageLabel(film.language) : null, release].filter(Boolean).join(" · ")}
+      <span className="poster-info">
+        <span className="poster-title">{film.title}</span>
+        <span className="poster-sub">
+          {[film.language ? languageLabel(film.language) : null, release].filter(Boolean).join(" · ")}
+        </span>
       </span>
     </article>
+  );
+}
+
+function HeroTitle({ entry }: { entry: ReviewEntry }) {
+  const [logoFailed, setLogoFailed] = useState(false);
+  const logo = !logoFailed && entry.logoUrl ? entry.logoUrl.trim() : "";
+  useEffect(() => {
+    setLogoFailed(false);
+  }, [entry.id]);
+  return (
+    <h1 className={logo ? "has-logo" : ""}>
+      {logo ? <img className="hero-title-logo" src={logo} alt="" onError={() => setLogoFailed(true)} /> : null}
+      <span className={logo ? "sr-only" : "hero-title-text"}>{entry.title}</span>
+    </h1>
   );
 }
 
@@ -169,6 +234,7 @@ function Hero({ entries, onOpen, onBrowse }: { entries: ReviewEntry[]; onOpen: (
   const entry = entries[Math.min(index, entries.length - 1)];
   const backdrop = backdropFor(entry, entry.id);
   const excerpt = entry.review.replace(/\s+/g, " ").trim();
+  const posterArt = generatedPoster(entry.title, entry.year, entry.id);
   return (
     <section
       className="hero"
@@ -179,33 +245,35 @@ function Hero({ entries, onOpen, onBrowse }: { entries: ReviewEntry[]; onOpen: (
       <div className="hero-backdrop" style={{ backgroundImage: `url("${backdrop}")` }} />
       {entry.backdropUrl ? <div className="hero-backdrop photo" style={{ backgroundImage: `url("${entry.backdropUrl}")` }} /> : null}
       <div className="hero-shade" />
-      <div className="hero-content">
+      <div className="hero-content" key={entry.id}>
         <div className="hero-badges">
-          <span className="badge badge-blue">Featured verdict</span>
+          <span className="badge badge-live">
+            <span className="live-dot" aria-hidden="true" /> Featured verdict
+          </span>
           {entry.favorite ? (
             <span className="badge badge-amber">
-              <HeartIcon /> All-time favourite
+              <HeartIcon size={11} /> All-time favourite
             </span>
           ) : null}
-          {entry.spoiler ? <span className="badge badge-muted">Spoiler-free first</span> : null}
+          {entry.spoiler ? <span className="badge badge-muted">Spoiler gate</span> : null}
         </div>
-        <h1>{entry.title}</h1>
+        <HeroTitle entry={entry} />
         {entry.originalTitle && entry.originalTitle !== entry.title ? <p className="hero-original">{entry.originalTitle}</p> : null}
         <div className="hero-meta">
           <span className="rating-chip">
-            <StarIcon /> {formatRating(entry.rating)}/10
+            <StarIcon /> {formatRating(entry.rating)}<small>/10</small>
           </span>
-          {entry.year ? <span>{entry.year}</span> : null}
-          {entry.runtime ? <span>{formatRuntime(entry.runtime)}</span> : null}
-          {entry.language ? <span>{languageLabel(entry.language)}</span> : null}
+          {entry.year ? <span className="meta-plain">{entry.year}</span> : null}
+          {entry.runtime ? <span className="meta-plain">{formatRuntime(entry.runtime)}</span> : null}
+          {entry.language ? <span className="meta-plain">{languageLabel(entry.language)}</span> : null}
           {entry.genres.slice(0, 3).map((genre) => (
             <span key={genre} className="meta-pill">
               {genre}
             </span>
           ))}
         </div>
-        {entry.director ? <p className="hero-director">Directed by {entry.director}</p> : null}
-        {excerpt ? <p className="hero-excerpt">{excerpt.length > 260 ? `${excerpt.slice(0, 257)}…` : excerpt}</p> : null}
+        {entry.director ? <p className="hero-director">Directed by <strong>{entry.director}</strong></p> : null}
+        {excerpt ? <p className="hero-excerpt">{excerpt.length > 250 ? `${excerpt.slice(0, 247)}…` : excerpt}</p> : null}
         <div className="hero-actions">
           <button type="button" className="btn primary" onClick={() => onOpen(entry)}>
             <PlayIcon /> Read review
@@ -215,6 +283,17 @@ function Hero({ entries, onOpen, onBrowse }: { entries: ReviewEntry[]; onOpen: (
           </button>
         </div>
       </div>
+      <aside className="hero-spotlight" aria-hidden="true">
+        <div className="hero-poster-card" key={entry.id}>
+          <PosterImage src={entry.posterUrl} fallback={posterArt} alt="" />
+          <span className="hero-poster-score">
+            <StarIcon size={13} /> {formatRating(entry.rating)}
+          </span>
+        </div>
+        <span className="hero-spotlight-label">
+          Spotlight {String(index + 1).padStart(2, "0")} / {String(entries.length).padStart(2, "0")}
+        </span>
+      </aside>
       {entries.length > 1 ? (
         <div className="hero-controls">
           <button
@@ -253,6 +332,8 @@ function Hero({ entries, onOpen, onBrowse }: { entries: ReviewEntry[]; onOpen: (
 function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => void }) {
   const [revealed, setRevealed] = useState(!entry.spoiler);
   const [copied, setCopied] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -260,6 +341,7 @@ function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => vo
     window.addEventListener("keydown", onKey);
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = previous;
@@ -278,6 +360,7 @@ function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => vo
 
   const backdrop = backdropFor(entry, entry.id);
   const paragraphs = entry.review.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean);
+  const logo = !logoFailed && entry.logoUrl ? entry.logoUrl.trim() : "";
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={`Review of ${entry.title}`} onClick={onClose}>
@@ -286,7 +369,7 @@ function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => vo
           <div className="review-hero-bg" style={{ backgroundImage: `url("${backdrop}")` }} />
           {entry.backdropUrl ? <div className="review-hero-bg photo" style={{ backgroundImage: `url("${entry.backdropUrl}")` }} /> : null}
           <div className="review-hero-shade" />
-          <button type="button" className="modal-close" onClick={onClose} aria-label="Close review">
+          <button ref={closeRef} type="button" className="modal-close" onClick={onClose} aria-label="Close review">
             <CloseIcon />
           </button>
           <div className="review-hero-body">
@@ -297,22 +380,24 @@ function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => vo
               <div className="hero-badges">
                 {entry.favorite ? (
                   <span className="badge badge-amber">
-                    <HeartIcon /> All-time favourite
+                    <HeartIcon size={11} /> All-time favourite
                   </span>
                 ) : null}
                 {entry.rewatch ? <span className="badge badge-blue">Rewatched</span> : null}
+                {entry.spoiler ? <span className="badge badge-muted">Spoiler gate below</span> : null}
               </div>
+              {logo ? <img className="review-title-logo" src={logo} alt="" onError={() => setLogoFailed(true)} /> : null}
               <h2>{entry.title}</h2>
               {entry.originalTitle && entry.originalTitle !== entry.title ? <p className="hero-original">{entry.originalTitle}</p> : null}
               <div className="hero-meta">
                 <span className="rating-chip">
-                  <StarIcon /> {formatRating(entry.rating)}/10
+                  <StarIcon /> {formatRating(entry.rating)}<small>/10</small>
                 </span>
-                {entry.year ? <span>{entry.year}</span> : null}
-                {entry.runtime ? <span>{formatRuntime(entry.runtime)}</span> : null}
-                {entry.language ? <span>{languageLabel(entry.language)}</span> : null}
+                {entry.year ? <span className="meta-plain">{entry.year}</span> : null}
+                {entry.runtime ? <span className="meta-plain">{formatRuntime(entry.runtime)}</span> : null}
+                {entry.language ? <span className="meta-plain">{languageLabel(entry.language)}</span> : null}
               </div>
-              {entry.director ? <p className="review-director">Directed by {entry.director}</p> : null}
+              {entry.director ? <p className="review-director">Directed by <strong>{entry.director}</strong></p> : null}
               <div className="review-genres">
                 {entry.genres.map((genre) => (
                   <span key={genre} className="meta-pill">
@@ -325,7 +410,7 @@ function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => vo
         </div>
         <div className="review-body">
           <div className="review-meta-row">
-            <span>Watched {formatDate(entry.watchedDate)}</span>
+            <span className="review-date">Watched {formatDate(entry.watchedDate)}</span>
             {entry.tags.length > 0 ? (
               <span className="review-tags">
                 {entry.tags.map((tag) => (
@@ -339,6 +424,11 @@ function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => vo
               {copied ? "Copied" : "Copy review"}
             </button>
           </div>
+          {entry.cast && entry.cast.length > 0 ? (
+            <p className="review-cast">
+              <span>Starring</span> {entry.cast.join(" · ")}
+            </p>
+          ) : null}
           {!revealed ? (
             <div className="spoiler-gate">
               <strong>This review contains spoilers.</strong>
@@ -357,6 +447,12 @@ function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => vo
               <span>Favourite scene</span>
               {entry.favoriteScene}
             </blockquote>
+          ) : null}
+          {entry.tmdbId ? (
+            <div className="review-credit">
+              <img src={tmdbLogo} alt="TMDB" />
+              <span>Film metadata and artwork sourced from TMDB.</span>
+            </div>
           ) : null}
         </div>
       </div>
@@ -378,7 +474,7 @@ function AboutModal({ content, onClose }: { content: SiteContent; onClose: () =>
         <button type="button" className="modal-close dark" onClick={onClose} aria-label="Close about">
           <CloseIcon />
         </button>
-        <span className="eyebrow">About</span>
+        <span className="eyebrow">About this journal</span>
         <h2>{content.site.title}</h2>
         {content.site.tagline ? <p className="about-tagline">{content.site.tagline}</p> : null}
         <p className="about-bio">{content.site.bio || "Movie reviews, ratings and recommendations."}</p>
@@ -396,7 +492,11 @@ function AboutModal({ content, onClose }: { content: SiteContent; onClose: () =>
             <span>On the radar</span>
           </div>
         </div>
-        {content.site.author ? <p className="about-author">Written by {content.site.author}</p> : null}
+        {content.site.author ? (
+          <p className="about-author">
+            Written by <strong>{content.site.author}</strong>
+          </p>
+        ) : null}
         {content.site.links.length > 0 ? (
           <div className="about-links">
             {content.site.links.map((link) => (
@@ -406,7 +506,9 @@ function AboutModal({ content, onClose }: { content: SiteContent; onClose: () =>
             ))}
           </div>
         ) : null}
-        <p className="about-attribution">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+        <div className="about-attribution">
+          <TmdbBrand />
+        </div>
       </div>
     </div>
   );
@@ -423,6 +525,7 @@ export default function App() {
   const [sort, setSort] = useState<"newest" | "oldest" | "rating" | "title">("newest");
   const [selected, setSelected] = useState<ReviewEntry | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -438,6 +541,19 @@ export default function App() {
       });
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing = Boolean(target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable));
+      if (event.key === "/" && !typing && !selected && !aboutOpen) {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected, aboutOpen]);
 
   const entries = content.entries;
   const featured = useMemo(() => {
@@ -467,6 +583,7 @@ export default function App() {
     () => filterReviews(entries, { query, genre, language, sort }),
     [entries, query, genre, language, sort],
   );
+  const avg = entries.length ? averageRating(entries) : 0;
 
   const openReviews = () => {
     setView("reviews");
@@ -490,17 +607,24 @@ export default function App() {
       <div className="ambient ambient-a" aria-hidden="true" />
       <div className="ambient ambient-b" aria-hidden="true" />
       <header className="topbar">
-        <button type="button" className="brand" onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+        <button
+          type="button"
+          className="brand"
+          onClick={() => {
+            setView("home");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        >
           <span className="brand-mark" aria-hidden="true">
-            <PlayIcon />
+            <PopcornIcon size={19} />
           </span>
           <span className="brand-text">
             <strong>{content.site.title}</strong>
-            <small>Movie reviews</small>
+            <small>Reviews by {content.site.author || "Sharat S Unnithan"}</small>
           </span>
         </button>
         <nav className="nav" aria-label="Primary">
-          <button type="button" className={view === "home" ? "active" : ""} onClick={() => setView("home")}>
+          <button type="button" className={view === "home" && !aboutOpen ? "active" : ""} onClick={() => setView("home")}>
             Home
           </button>
           <button type="button" className={view === "reviews" ? "active" : ""} onClick={openReviews}>
@@ -513,6 +637,7 @@ export default function App() {
         <div className="topbar-search">
           <SearchIcon />
           <input
+            ref={searchRef}
             type="search"
             value={query}
             onChange={(event) => onHeaderSearch(event.target.value)}
@@ -531,6 +656,7 @@ export default function App() {
           </div>
         ) : error ? (
           <div className="state-card">
+            <FilmIcon size={26} />
             <h2>Reviews are taking a break</h2>
             <p>{error}</p>
             <button type="button" className="btn primary" onClick={() => window.location.reload()}>
@@ -541,6 +667,7 @@ export default function App() {
           <>
             {entries.length === 0 ? (
               <div className="state-card">
+                <FilmIcon size={26} />
                 <h2>No reviews published yet</h2>
                 <p>New verdicts will appear here as soon as they are published.</p>
               </div>
@@ -548,15 +675,33 @@ export default function App() {
               <>
                 <Hero entries={featured} onOpen={setSelected} onBrowse={openReviews} />
                 <div className="home-stats">
-                  <span>{entries.length} reviews</span>
-                  <span className="dot" />
-                  <span>{averageRating(entries).toFixed(1)} average score</span>
-                  <span className="dot" />
-                  <span>{genres.length} genres</span>
+                  <div className="home-stat">
+                    <span className="home-stat-label">Reviews</span>
+                    <strong>{entries.length}</strong>
+                  </div>
+                  <div className="home-stat">
+                    <span className="home-stat-label">Average score</span>
+                    <strong>{avg.toFixed(1)}<small>/10</small></strong>
+                  </div>
+                  <div className="home-stat">
+                    <span className="home-stat-label">Genres covered</span>
+                    <strong>{genres.length}</strong>
+                  </div>
+                  <div className="home-stat">
+                    <span className="home-stat-label">On the radar</span>
+                    <strong>{content.upcoming.length}</strong>
+                  </div>
                 </div>
                 <div className="shelves">
-                  {shelves.map((shelf) => (
-                    <Shelf key={shelf.id} title={shelf.title} entries={shelf.entries} onOpen={setSelected} />
+                  {shelves.map((shelf, index) => (
+                    <Shelf
+                      key={shelf.id}
+                      title={shelf.title}
+                      entries={shelf.entries}
+                      onOpen={setSelected}
+                      accent={index === 0 ? "Fresh" : shelf.id === "top" ? "Top 10" : shelf.id === "favorites" ? "Loved" : undefined}
+                      ranked={shelf.id === "top"}
+                    />
                   ))}
                   {content.upcoming.length > 0 ? (
                     <section className="shelf" aria-label="On the radar">
@@ -564,7 +709,7 @@ export default function App() {
                         <div className="shelf-title-wrap">
                           <span className="shelf-accent">Coming soon</span>
                           <h2>On the radar</h2>
-                          <span className="shelf-count">{content.upcoming.length}</span>
+                          <span className="shelf-count">{content.upcoming.length} titles</span>
                         </div>
                       </div>
                       <div className="shelf-track upcoming-track">
@@ -581,7 +726,7 @@ export default function App() {
         ) : (
           <section className="reviews-view">
             <div className="reviews-head">
-              <div>
+              <div className="reviews-heading">
                 <span className="eyebrow">The archive</span>
                 <h1>All reviews</h1>
                 <p>
@@ -630,6 +775,7 @@ export default function App() {
             </div>
             {filtered.length === 0 ? (
               <div className="state-card compact">
+                <FilmIcon size={24} />
                 <h2>No matches</h2>
                 <p>Try another title, director or genre.</p>
                 <button type="button" className="btn mini" onClick={clearFilters}>
@@ -648,13 +794,18 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        <div>
-          <strong>{content.site.title}</strong>
-          {content.site.author ? <span> · Reviews by {content.site.author}</span> : null}
+        <div className="footer-brand">
+          <span className="brand-mark small" aria-hidden="true">
+            <PlayIcon />
+          </span>
+          <div>
+            <strong>{content.site.title}</strong>
+            {content.site.author ? <span> · Reviews by {content.site.author}</span> : null}
+          </div>
         </div>
         <div className="footer-note">
-          {content.updatedAt ? <span>Last updated {formatDate(content.updatedAt.slice(0, 10))} · </span> : null}
-          <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+          {content.updatedAt ? <span>Last updated {formatDate(content.updatedAt.slice(0, 10))}</span> : null}
+          <TmdbBrand compact />
         </div>
       </footer>
 
