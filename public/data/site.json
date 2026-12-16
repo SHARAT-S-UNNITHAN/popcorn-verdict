@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T18:00:00.000Z",
+  "updatedAt": "2026-12-16T17:01:40.631Z",
   "site": {
     "title": "Popcorn Verdict",
     "tagline": "Honest verdicts on Malayalam, Indian and world cinema.",
@@ -8,27 +8,75 @@
     "bio": "I watch a lot of movies and write down what stayed with me — the performances, the craft, the moments that worked, and the ones that did not. No scores without reasons, no spoilers without warning.",
     "links": []
   },
-  "featuredIds": [
-    "manjummel-boys-2024",
-    "rrr-2022",
-    "interstellar-2014"
-  ],
   "entries": [
+    {
+      "id": "entry-mxqdh9bt-w608x",
+      "title": "Aaram",
+      "originalTitle": "ആരം",
+      "year": 2026,
+      "director": "Rajesh Parameswaran",
+      "genres": [
+        "Crime",
+        "Thriller",
+        "Drama"
+      ],
+      "language": "Malayalam",
+      "runtime": 110,
+      "posterUrl": "https://image.tmdb.org/t/p/w500/iH2huh620QFUEfOr1UYE4IMkLCR.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w1280/7hyI0nRJWAEhNeE0a314q4LRzo3.jpg",
+      "logoUrl": null,
+      "cast": [
+        "Saiju Kurup",
+        "Siddique",
+        "Askar Ali",
+        "Anju Kurian",
+        "Sudheesh",
+        "Unni Lalu"
+      ],
+      "rating": 7,
+      "review": "Aaram starts off like a standard police procedural set in Feroke, with CI Anto Eapen (Saiju Kurup) digging into what initially looks like a routine accident. What worked best is how the film gradually shifts away from pure investigation to focus on the human cost of guilt, trauma, and the quiet emotional bond between a father and son. Saiju Kurup anchors the entire film with a restrained, believable performance, and Siddique adds solid weight whenever he is on screen.\nWhat didn't work as well is the pacing in the first half and a few familiar cop-drama clichés that make some of the reveals predictable for regular thriller fans. The background score also misses the mark in a few tense moments. Still, the emotional core carries the story past its rough edges, leaving you thinking about how far a person will go to protect the ones they love when pushed into a moral corner.",
+      "spoiler": true,
+      "watchedDate": "2026-12-14",
+      "rewatch": false,
+      "favorite": false,
+      "tags": [
+        "Malayalam Cinema",
+        "Crime Thriller",
+        "Saiju Kurup",
+        "Police Procedural",
+        "Emotional Drama",
+        "Slow Burn",
+        "Father Son Bond"
+      ],
+      "favoriteScene": "The quiet, tense confrontation between Anto Eapen and Siddique's character in the second half, where unspoken guilt says far more than the dialogue.",
+      "tmdbId": 1624274,
+      "createdAt": "2026-12-16T16:56:28.025Z",
+      "updatedAt": "2026-12-16T16:59:27.113Z"
+    },
     {
       "id": "manjummel-boys-2024",
       "title": "Manjummel Boys",
-      "originalTitle": "മഞ്ഞുമ്മൽ ബോയ്സ്",
+      "originalTitle": "മഞ്ഞുമ്മല്‍ BOYS",
       "year": 2024,
       "director": "Chidambaram",
       "genres": [
+        "Adventure",
         "Thriller",
-        "Drama",
-        "Survival"
+        "Drama"
       ],
       "language": "Malayalam",
       "runtime": 135,
-      "posterUrl": "https://image.tmdb.org/t/p/w780/bswrtewwthpsh6nABiqKevU4UBI.jpg",
+      "posterUrl": "https://image.tmdb.org/t/p/w500/bswrtewwthpsh6nABiqKevU4UBI.jpg",
       "backdropUrl": "https://image.tmdb.org/t/p/w1280/zGsHpuMN412VyzJZZnQeq4lMdjF.jpg",
+      "logoUrl": "https://image.tmdb.org/t/p/w500/u4YNguktFy67ffRrsqI2ibdLEH7.png",
+      "cast": [
+        "Soubin Shahir",
+        "Sreenath Bhasi",
+        "Balu Varghese",
+        "Ganapathi S. Poduval",
+        "Lal Jr.",
+        "Deepak Parambol"
+      ],
       "rating": 9,
       "review": "A survival story that works because it never treats its characters as heroes on a poster. They are friends who made a reckless choice, and the film sits with the fear and the guilt of that choice without letting anyone off the hook.\n\nThe second half is a masterclass in building tension out of cramped spaces, echoing voices and the slow erosion of hope. The rescue effort feels earned, not engineered, and the final reunion lands because the film spent its first hour making us care about the ordinary texture of these friendships.",
       "spoiler": false,
@@ -43,22 +91,12 @@
       "favoriteScene": "The moment the cave finally answers back — a single sound that changes the entire film.",
       "tmdbId": 1069945,
       "createdAt": "2026-11-08T18:30:00.000Z",
-      "updatedAt": "2026-11-08T18:30:00.000Z",
-      "tmdbRating": 7.8,
-      "tagline": "",
-      "overview": "A carefree vacation turns into a desperate race against time when a group of lifelong friends must unite to save one of their own from a notoriously perilous, uncharted abyss deep within the Guna Caves.",
-      "logoUrl": "https://image.tmdb.org/t/p/w500/cTHEa49v08QWLqvCelVBK441gxg.png",
-      "cast": [
-        "Soubin Shahir",
-        "Sreenath Bhasi",
-        "Balu Varghese",
-        "Ganapathi S. Poduval",
-        "Lal Jr."
-      ]
+      "updatedAt": "2026-12-16T16:59:55.457Z"
     },
     {
       "id": "aavesham-2024",
       "title": "Aavesham",
+      "originalTitle": "",
       "year": 2024,
       "director": "Jithu Madhavan",
       "genres": [
@@ -67,8 +105,10 @@
       ],
       "language": "Malayalam",
       "runtime": 158,
-      "posterUrl": "https://image.tmdb.org/t/p/w780/k5RWPaNjgRcNvGoawYaQHQwyctI.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w1280/sJa3WaCx3IyU7zkudlMs7lb13gt.jpg",
+      "posterUrl": null,
+      "backdropUrl": null,
+      "logoUrl": null,
+      "cast": [],
       "rating": 8.5,
       "review": "Fahadh Faasil walks into Aavesham like a rumour and leaves like a legend. The film is loose, loud and occasionally uneven, but its comic rhythm is so confident that the uneven patches feel like part of the party.\n\nWhat surprised me most is how much heart hides under the chaos. Ranga is a character who could have been a cartoon, yet the film keeps finding small, wounded human notes in him. The college trio are genuinely funny without being annoying, which is rarer than it should be.",
       "spoiler": false,
@@ -80,25 +120,14 @@
         "fahadh-faasil"
       ],
       "favoriteScene": "",
-      "tmdbId": 1084812,
+      "tmdbId": null,
       "createdAt": "2026-10-21T15:00:00.000Z",
-      "updatedAt": "2026-10-21T15:00:00.000Z",
-      "originalTitle": "ആവേശം",
-      "tmdbRating": 7.5,
-      "tagline": "",
-      "overview": "Three college freshmen in Bangalore befriend an eccentric gangster to get revenge on their senior bullies.",
-      "logoUrl": "https://image.tmdb.org/t/p/w500/83QKO7iohho7kCWASnL22ZGYsZj.png",
-      "cast": [
-        "Fahadh Faasil",
-        "Hipster",
-        "Mithun Jai Sankar",
-        "Roshan Shanavas",
-        "Sajin Gopu"
-      ]
+      "updatedAt": "2026-10-21T15:00:00.000Z"
     },
     {
       "id": "rrr-2022",
       "title": "RRR",
+      "originalTitle": "",
       "year": 2022,
       "director": "S. S. Rajamouli",
       "genres": [
@@ -108,8 +137,10 @@
       ],
       "language": "Telugu",
       "runtime": 187,
-      "posterUrl": "https://image.tmdb.org/t/p/w780/wE0I6efAW4cDDmZQWtwZMOW44EJ.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w1280/i0Y0wP8H6SRgjr6QmuwbtQbS24D.jpg",
+      "posterUrl": null,
+      "backdropUrl": null,
+      "logoUrl": null,
+      "cast": [],
       "rating": 9,
       "review": "RRR is not a film you analyse so much as surrender to. Every set piece escalates with such shameless, joyous confidence that you stop asking how any of it is physically possible and start grinning at the sheer audacity of it.\n\nAnd underneath the spectacle is a friendship that actually lands. The emotional beats are broad, but they are sincere, and that sincerity is why the final act is so cathartic. This is blockbuster filmmaking at full volume, with craft to match.",
       "spoiler": false,
@@ -122,25 +153,14 @@
         "rewatch"
       ],
       "favoriteScene": "The Naatu Naatu sequence — pure, unfiltered joy.",
-      "tmdbId": 579974,
+      "tmdbId": null,
       "createdAt": "2026-09-14T20:00:00.000Z",
-      "updatedAt": "2026-09-14T20:00:00.000Z",
-      "originalTitle": "రౌద్రం రణం రుధిరం",
-      "tmdbRating": 7.7,
-      "tagline": "Rise, Roar, Revolt",
-      "overview": "A fictional history of two legendary revolutionaries' journey away from home before they began fighting for their country in the 1920s.",
-      "logoUrl": "https://image.tmdb.org/t/p/w500/hbHECFGS7IsBCA3DSC1dPgLm2Ig.png",
-      "cast": [
-        "N.T. Rama Rao Jr.",
-        "Ram Charan",
-        "Olivia Morris",
-        "Ray Stevenson",
-        "Alison Doody"
-      ]
+      "updatedAt": "2026-09-14T20:00:00.000Z"
     },
     {
       "id": "kalki-2898-ad-2024",
       "title": "Kalki 2898 AD",
+      "originalTitle": "",
       "year": 2024,
       "director": "Nag Ashwin",
       "genres": [
@@ -150,8 +170,10 @@
       ],
       "language": "Telugu",
       "runtime": 181,
-      "posterUrl": "https://image.tmdb.org/t/p/w780/rstcAnBeCkxNQjNp3YXrF6IP1tW.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w1280/seAIZLEq2Il2psjMUREDbSdRmbu.jpg",
+      "posterUrl": null,
+      "backdropUrl": null,
+      "logoUrl": null,
+      "cast": [],
       "rating": 7.5,
       "review": "The ambition is enormous and the production design is often staggering. When the film slows down to let its world breathe, it is genuinely fascinating — a science-fiction myth built on a scale Indian cinema rarely attempts.\n\nThe screenplay is where it wobbles. There are too many introductions, too much setup for a story that is clearly only beginning, and the pacing sags badly in the middle. I admire the swing more than the execution, but I am glad it exists and I am curious where it goes next.",
       "spoiler": false,
@@ -163,25 +185,14 @@
         "epic"
       ],
       "favoriteScene": "",
-      "tmdbId": 801688,
+      "tmdbId": null,
       "createdAt": "2026-08-02T19:15:00.000Z",
-      "updatedAt": "2026-08-02T19:15:00.000Z",
-      "originalTitle": "కల్కి 2898-ఎ.డి",
-      "tmdbRating": 6.4,
-      "tagline": "For a better Tomorrow",
-      "overview": "In the year 2898 AD, around 6000 years after Kurukshetra war, Ashwatthama gears up for his final battle of redemption at the sign of hope in a dystopian world and Bhairava, a wisecracking and self-interested bounty hunter, tired of the perilous life becomes the hurdle in the process.",
-      "logoUrl": "https://image.tmdb.org/t/p/w500/iOGKAd01wWTn9IKAWcKgoCTmbAb.png",
-      "cast": [
-        "Amitabh Bachchan",
-        "Prabhas",
-        "Deepika Padukone",
-        "Kamal Haasan",
-        "Saswata Chatterjee"
-      ]
+      "updatedAt": "2026-08-02T19:15:00.000Z"
     },
     {
       "id": "drishyam-2013",
       "title": "Drishyam",
+      "originalTitle": "",
       "year": 2013,
       "director": "Jeethu Joseph",
       "genres": [
@@ -191,8 +202,10 @@
       ],
       "language": "Malayalam",
       "runtime": 160,
-      "posterUrl": "https://image.tmdb.org/t/p/w780/gPBldHTnqpgsrnDnSrAlFwE6Q1t.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w1280/uqcM9eRqUyZCJCGDkLozP9TGAHn.jpg",
+      "posterUrl": null,
+      "backdropUrl": null,
+      "logoUrl": null,
+      "cast": [],
       "rating": 9,
       "review": "A thriller built almost entirely on small details. Drishyam takes its time setting up a normal, slightly ordinary family life, and then quietly turns every one of those ordinary details into a piece of a defence strategy.\n\nThe pleasure is in watching Georgekutty stay two steps ahead, not through superhuman intelligence, but through the kind of patient observation anyone could admire. The central moral question is uncomfortable, and the film is smart enough not to pretend it has an easy answer.",
       "spoiler": false,
@@ -204,25 +217,14 @@
         "classic"
       ],
       "favoriteScene": "",
-      "tmdbId": 244049,
+      "tmdbId": null,
       "createdAt": "2026-07-19T21:00:00.000Z",
-      "updatedAt": "2026-07-19T21:00:00.000Z",
-      "originalTitle": "ദൃശ്യം",
-      "tmdbRating": 7.6,
-      "tagline": "Visuals can be deceiving",
-      "overview": "Georgekutty lives a happy life with his wife and daughters. Things take a turn when his daughter gets indecently filmed using a hidden camera, by the son of a police inspector.",
-      "logoUrl": "https://image.tmdb.org/t/p/w500/qdWuxRoXUWCR6z4s2ex5ANXt6uv.png",
-      "cast": [
-        "Mohanlal",
-        "Meena",
-        "Asha Sarath",
-        "Kalabhavan Shajohn",
-        "Ansiba Hassan"
-      ]
+      "updatedAt": "2026-07-19T21:00:00.000Z"
     },
     {
       "id": "interstellar-2014",
       "title": "Interstellar",
+      "originalTitle": "",
       "year": 2014,
       "director": "Christopher Nolan",
       "genres": [
@@ -232,8 +234,10 @@
       ],
       "language": "English",
       "runtime": 169,
-      "posterUrl": "https://image.tmdb.org/t/p/w780/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w1280/8sNiAPPYU14PUepFNeSNGUTiHW.jpg",
+      "posterUrl": null,
+      "backdropUrl": null,
+      "logoUrl": null,
+      "cast": [],
       "rating": 9.5,
       "review": "Interstellar reaches for something enormous and, remarkably, mostly gets there. The science is treated with respect, the spectacle is built around practical texture rather than empty scale, and at its centre is a father-daughter story that gives the cosmic stakes a heartbeat.\n\nYes, some of the exposition is clumsy and the final act risks tipping into sentimentality. But the images stay with me: the wave, the docking sequence, the quiet docking of a tiny craft against an endless dark. Few films make awe feel this intimate.",
       "spoiler": false,
@@ -246,25 +250,14 @@
         "nolan"
       ],
       "favoriteScene": "The docking rotation — silence, ticking, and then Hans Zimmer takes over.",
-      "tmdbId": 157336,
+      "tmdbId": null,
       "createdAt": "2026-06-11T18:00:00.000Z",
-      "updatedAt": "2026-06-11T18:00:00.000Z",
-      "originalTitle": "",
-      "tmdbRating": 8.5,
-      "tagline": "Mankind was born on Earth. It was never meant to die here.",
-      "overview": "The adventures of a group of explorers who make use of a newly discovered wormhole to surpass the limitations on human space travel and conquer the vast distances involved in an interstellar voyage.",
-      "logoUrl": "https://image.tmdb.org/t/p/w500/4Hu4w5p0mwL2Wvyk3gqu2JRDGHl.png",
-      "cast": [
-        "Matthew McConaughey",
-        "Anne Hathaway",
-        "Michael Caine",
-        "Jessica Chastain",
-        "Casey Affleck"
-      ]
+      "updatedAt": "2026-06-11T18:00:00.000Z"
     },
     {
       "id": "parasite-2019",
       "title": "Parasite",
+      "originalTitle": "",
       "year": 2019,
       "director": "Bong Joon-ho",
       "genres": [
@@ -274,8 +267,10 @@
       ],
       "language": "Korean",
       "runtime": 132,
-      "posterUrl": "https://image.tmdb.org/t/p/w780/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w1280/hiKmpZMGZsrkA3cdce8a7Dpos1j.jpg",
+      "posterUrl": null,
+      "backdropUrl": null,
+      "logoUrl": null,
+      "cast": [],
       "rating": 9,
       "review": "Parasite is a precision machine disguised as a black comedy. Every staircase, every smell, every line about trusting someone is planted early and detonated later. The tonal swing from farce to horror should not work, and yet it does, because both modes are powered by the same rage.\n\nIt is a film about class that never reduces itself to a slogan. The rich family are not monsters; the poor family are not saints. That clarity of observation is what makes the ending hit like a door slamming.",
       "spoiler": false,
@@ -287,25 +282,14 @@
         "class-drama"
       ],
       "favoriteScene": "",
-      "tmdbId": 496243,
+      "tmdbId": null,
       "createdAt": "2026-05-03T17:30:00.000Z",
-      "updatedAt": "2026-05-03T17:30:00.000Z",
-      "originalTitle": "기생충",
-      "tmdbRating": 8.5,
-      "tagline": "Act like you own the place.",
-      "overview": "All unemployed, Ki-taek's family takes peculiar interest in the wealthy and glamorous Parks for their livelihood until they get entangled in an unexpected incident.",
-      "logoUrl": "https://image.tmdb.org/t/p/w500/eEGZWCv0OYbMLCaNsDl1cgrvnWR.png",
-      "cast": [
-        "Song Kang-ho",
-        "Lee Sun-kyun",
-        "Cho Yeo-jeong",
-        "Choi Woo-shik",
-        "Park So-dam"
-      ]
+      "updatedAt": "2026-05-03T17:30:00.000Z"
     },
     {
       "id": "3-idiots-2009",
       "title": "3 Idiots",
+      "originalTitle": "",
       "year": 2009,
       "director": "Rajkumar Hirani",
       "genres": [
@@ -314,8 +298,10 @@
       ],
       "language": "Hindi",
       "runtime": 170,
-      "posterUrl": "https://image.tmdb.org/t/p/w780/66A9MqXOyVFCssoloscw79z8Tew.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w1280/u7kuUaySqXBVAtqEl9vkTkAzHV9.jpg",
+      "posterUrl": null,
+      "backdropUrl": null,
+      "logoUrl": null,
+      "cast": [],
       "rating": 8.5,
       "review": "A crowd-pleaser with a genuinely angry heart. Under the broad comedy and the big emotional swings is a sharp critique of an education system that mistakes obedience for intelligence. It is not subtle, but it is effective.\n\nThe film earns its big moments because the friendships feel lived-in. Some of the jokes have aged less gracefully, and the melodrama occasionally overshoots, but the central message still lands with real warmth.",
       "spoiler": false,
@@ -328,25 +314,14 @@
         "rewatch"
       ],
       "favoriteScene": "",
-      "tmdbId": 20453,
+      "tmdbId": null,
       "createdAt": "2026-04-17T19:45:00.000Z",
-      "updatedAt": "2026-04-17T19:45:00.000Z",
-      "originalTitle": "",
-      "tmdbRating": 8,
-      "tagline": "Aal Izz Well!",
-      "overview": "Rascal. Joker. Dreamer. Genius... You've never met a college student quite like \"Rancho.\" From the moment he arrives at India's most prestigious university, Rancho's outlandish schemes turn the campus upside down—along with the lives of his two newfound best friends. Together, they make life miserable for \"Virus,\" the school’s uptight and heartless dean. But when Rancho catches the eye of the dean's daughter, Virus sets his sights on flunking out the \"3 idiots\" once and for all.",
-      "logoUrl": "https://image.tmdb.org/t/p/w500/v6Hihdrx8TajNEbWSDD8cxi5er1.png",
-      "cast": [
-        "Aamir Khan",
-        "R. Madhavan",
-        "Sharman Joshi",
-        "Kareena Kapoor Khan",
-        "Boman Irani"
-      ]
+      "updatedAt": "2026-04-17T19:45:00.000Z"
     },
     {
       "id": "vikram-2022",
       "title": "Vikram",
+      "originalTitle": "",
       "year": 2022,
       "director": "Lokesh Kanagaraj",
       "genres": [
@@ -356,8 +331,10 @@
       ],
       "language": "Tamil",
       "runtime": 175,
-      "posterUrl": "https://image.tmdb.org/t/p/w780/774UV1aCURb4s4JfEFg3IEMu5Zj.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w1280/dkIX4dSMuVqjfrPGunBJUR7K3LQ.jpg",
+      "posterUrl": null,
+      "backdropUrl": null,
+      "logoUrl": null,
+      "cast": [],
       "rating": 8,
       "review": "A tightly wound action thriller that understands the value of withholding information. The first half is a slow burn of masks and misdirections; the second half pays it all off with brutal, cleanly staged set pieces.\n\nKamal Haasan is magnetic in a role that could easily have been swallowed by the chaos around him. The film's universe-building is a little dense for newcomers, but the core investigation is strong enough to carry it.",
       "spoiler": false,
@@ -369,25 +346,14 @@
         "tamil"
       ],
       "favoriteScene": "",
-      "tmdbId": 743563,
+      "tmdbId": null,
       "createdAt": "2026-03-09T20:20:00.000Z",
-      "updatedAt": "2026-03-09T20:20:00.000Z",
-      "originalTitle": "விக்ரம்",
-      "tmdbRating": 7.6,
-      "tagline": "Once upon a time there lived a ghost...",
-      "overview": "Amar is assigned to investigate a case of serial killings. When Amar investigates the case, he realizes it is not what it seems to be and following down this path will lead to nothing but war between everyone involved.",
-      "logoUrl": "https://image.tmdb.org/t/p/w500/l8A0aY1FeGOXHWTx0xoQc4tFxYh.png",
-      "cast": [
-        "Kamal Haasan",
-        "Fahadh Faasil",
-        "Vijay Sethupathi",
-        "Narain",
-        "Chemban Vinod Jose"
-      ]
+      "updatedAt": "2026-03-09T20:20:00.000Z"
     },
     {
       "id": "tumbbad-2018",
       "title": "Tumbbad",
+      "originalTitle": "",
       "year": 2018,
       "director": "Rahi Anil Barve",
       "genres": [
@@ -397,8 +363,10 @@
       ],
       "language": "Hindi",
       "runtime": 104,
-      "posterUrl": "https://image.tmdb.org/t/p/w780/z1xOCxw780WFJC5uCTMfCkQ4Agi.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w1280/l0YKBu3LaehIFzBNjseLjx7MbaN.jpg",
+      "posterUrl": null,
+      "backdropUrl": null,
+      "logoUrl": null,
+      "cast": [],
       "rating": 8.5,
       "review": "Tumbbad feels like a grim old folk tale that was somehow photographed in the rain. The atmosphere is thick enough to touch, and the production design keeps finding new ways to make decay look beautiful and terrifying at once.\n\nThe story is simple — greed, generation after generation — and the film trusts that simplicity. It is short, strange and completely its own thing. A modern Indian horror film with a genuine visual imagination.",
       "spoiler": true,
@@ -410,88 +378,69 @@
         "folklore"
       ],
       "favoriteScene": "",
-      "tmdbId": 538858,
+      "tmdbId": null,
       "createdAt": "2026-02-14T22:00:00.000Z",
-      "updatedAt": "2026-02-14T22:00:00.000Z",
-      "originalTitle": "तुम्बाड",
-      "tmdbRating": 7.6,
-      "tagline": "A tale of greed beyond fear.",
-      "overview": "India, 1918. On the outskirts of Tumbbad, a cursed village where it always rains, Vinayak, along with his mother and his brother, care of a mysterious old woman who keeps the secret of an ancestral treasure that Vinayak gets obsessed with.",
-      "logoUrl": "https://image.tmdb.org/t/p/w500/aFWoPbHwd44IHFUmpEcX8K6JBuF.png",
-      "cast": [
-        "Sohum Shah",
-        "Mohammad Samad",
-        "Harsh K.",
-        "Jyoti Malshe",
-        "Dhundiraj Prabhakar Jogalekar"
-      ]
+      "updatedAt": "2026-02-14T22:00:00.000Z"
     }
   ],
   "upcoming": [
     {
-      "id": "athimanoharam-2026",
-      "title": "Athimanoharam",
+      "id": "lokah-chapter-2",
+      "title": "Lokah Chapter 2",
       "year": 2026,
-      "releaseDate": "2026-12-24",
+      "releaseDate": "",
       "language": "Malayalam",
-      "overview": "Sub-Inspector T. S. Lovelajan and his family navigate the grueling psychological toll of law enforcement as demanding professional duties directly clash with domestic life.",
-      "posterUrl": "https://image.tmdb.org/t/p/w780/lq12KmI92MqEjMFJQwRmwkLiBZm.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w1280/k3UOiAqMuW8mcGJozTghLAMEoll.jpg",
+      "overview": "The follow-up to the supernatural action hit, continuing the world of yakshis and the brave few who stand against them.",
+      "posterUrl": null,
+      "backdropUrl": null,
       "tmdbRating": null,
-      "tmdbId": 1504729,
+      "tmdbId": null,
       "addedAt": "2026-12-16T00:00:00.000Z"
     },
     {
-      "id": "king-2026",
-      "title": "King",
+      "id": "ramayana-part-1",
+      "title": "Ramayana: Part 1",
       "year": 2026,
-      "releaseDate": "2026-12-24",
+      "releaseDate": "",
       "language": "Hindi",
-      "overview": "Mentor and disciple embark on a perilous journey, pushing their survival skills to the limit against overwhelming odds and unforgiving environments.",
-      "posterUrl": "https://image.tmdb.org/t/p/w780/74fHULlTBMGGLusfFBVAkMAZbce.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w1280/tInyP783MTHruydmJMSo7mfag1U.jpg",
+      "overview": "A big-budget retelling of the Ramayana, planned as a two-part theatrical epic.",
+      "posterUrl": null,
+      "backdropUrl": null,
       "tmdbRating": null,
-      "tmdbId": 1145110,
+      "tmdbId": null,
       "addedAt": "2026-12-16T00:00:00.000Z"
     },
     {
-      "id": "dragon-2027",
-      "title": "Dragon",
-      "year": 2027,
-      "releaseDate": "2027-06-10",
-      "language": "Telugu",
-      "overview": "Set in 1967 around International Opium Trade by Afghan Trading Company and Golden Trading Company",
-      "posterUrl": "https://image.tmdb.org/t/p/w780/qKQEdXj8OFqMjj000RmlU7qQHWR.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w1280/t2hndJt7z8hg2UfUxqy6M1he3x7.jpg",
+      "id": "the-odyssey-2026",
+      "title": "The Odyssey",
+      "year": 2026,
+      "releaseDate": "",
+      "language": "English",
+      "overview": "Christopher Nolan's adaptation of Homer's epic voyage, shot across the Mediterranean.",
+      "posterUrl": null,
+      "backdropUrl": null,
       "tmdbRating": null,
-      "tmdbId": 645708,
+      "tmdbId": null,
       "addedAt": "2026-12-16T00:00:00.000Z"
     },
     {
-      "id": "love-and-war-2027",
-      "title": "Love & War",
-      "year": 2027,
-      "releaseDate": "2027-01-21",
-      "language": "Hindi",
-      "overview": "Two strong-willed Army officers find their lives intertwined with a woman, forming a complicated love triangle.",
-      "posterUrl": "https://image.tmdb.org/t/p/w780/eNNsYveQyZduWb37KG8WMOlaVgJ.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w1280/7h1Loq7Fdvtp8a1yljnoyqCNzu8.jpg",
+      "id": "toxic-a-fairy-tale-for-grown-ups",
+      "title": "Toxic: A Fairy Tale for Grown-Ups",
+      "year": 2026,
+      "releaseDate": "",
+      "language": "Kannada",
+      "overview": "A stylish, dark crime drama starring Yash, directed by Geetu Mohandas.",
+      "posterUrl": null,
+      "backdropUrl": null,
       "tmdbRating": null,
-      "tmdbId": 1235057,
-      "addedAt": "2026-12-16T00:00:00.000Z"
-    },
-    {
-      "id": "asareeri-2027",
-      "title": "Asareeri",
-      "year": 2027,
-      "releaseDate": "2027-01-01",
-      "language": "Tamil",
-      "overview": "Raja Manickyam, a man with violent tendencies, experiences a severe mental breakdown that leads him to undergo shock treatment as he struggles with his eccentric behavior.",
-      "posterUrl": "https://image.tmdb.org/t/p/w780/lUJARoXhW8kL5elZC11bLJP4OI2.jpg",
-      "backdropUrl": "https://image.tmdb.org/t/p/w1280/hWJ3zmKTxewsyyNXTBS7mSq3Stm.jpg",
-      "tmdbRating": null,
-      "tmdbId": 1544033,
+      "tmdbId": null,
       "addedAt": "2026-12-16T00:00:00.000Z"
     }
+  ],
+  "featuredIds": [
+    "entry-mxqdh9bt-w608x",
+    "manjummel-boys-2024",
+    "rrr-2022",
+    "interstellar-2014"
   ]
 }
