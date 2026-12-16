@@ -1,0 +1,41 @@
+{
+  "name": "popcorn-verdict",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Popcorn Verdict: a read-only movie review journal with a colorful poster wall. Reviews by Sharat S Unnithan.",
+  "license": "MIT",
+  "author": "Sharat S Unnithan",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SHARAT-S-UNNITHAN/popcorn-verdict.git"
+  },
+  "homepage": "https://sharat-s-unnithan.github.io/popcorn-verdict/",
+  "bugs": {
+    "url": "https://github.com/SHARAT-S-UNNITHAN/popcorn-verdict/issues"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify:browser": "node scripts/ci-verify.mjs",
+    "check:dist": "node scripts/check-dist.mjs",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "playwright": "^1.49.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.1.0",
+    "vitest": "^5.1.2"
+  }
+}

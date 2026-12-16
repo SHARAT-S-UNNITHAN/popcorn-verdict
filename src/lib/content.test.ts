@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import {
+  averageRating,
+  buildShelves,
+  featuredReviews,
+  filterReviews,
+  formatRating,
+  formatRuntime,
+  normalizeContent,
+  searchReviews,
+  siteStats,
+} from "./content";
+import type { ReviewEntry } from "./types";
+
+function entry(overrides: Partial<ReviewEntry>): ReviewEntry {
+  return {
+    id: Math.random().toString(36).slice(2),
+    title: "Film",
+    genres: ["Drama"],
+    rating: 8,
+    review: "A good film.",
+    spoiler: false,
+    watchedDate: "2026-01-01",
+    rewatch: false,
+    favorite: false,
+    tags: [],
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    ...overrides,
+  };
+}
+
+describe("normalizeContent", () => {
+  it("fills safe defaults for missing or malformed data", () => {
+    const content = normalizeContent({ entries: [{ title: "  Aavesham ", rating: 15 }, { title: "" }] });
+    expect(content.entries).toHaveLength(1);
+    expect(content.entries[0].title).toBe("Aavesham");
+    expect(content.entries[0].rating).toBe(10);
+    expect(content.site.title).toBe("Popcorn Verdict");
+  });
+
+  it("drops unsafe external links", () => {
+    const content = normalizeContent({
+      site: { links: [{ label: "ok", url: "https://example.com" }, { label: "bad", url: "javascript:alert(1)" }] },
+    });
+    expect(content.site.links).toEqual([{ label: "ok", url: "https://example.com" }]);
+  });
+
+  it("keeps only non-empty string featured ids", () => {
+    const content = normalizeContent({ entries: [{ id: "a", title: "A" }], featuredIds: ["a", " ", 4, null, "b"] });
+    expect(content.featuredIds).toEqual(["a", "b"]);
+  });
+});
+
+describe("search and filters", () => {
+  const entries = [
+    entry({ title: "Manjummel Boys", director: "Chidambaram", genres: ["Thriller", "Drama"], language: "Malayalam", rating: 9, watchedDate: "2026-03-01", favorite: true }),
+    entry({ title: "Aavesham", director: "Jithu Madhavan", genres: ["Comedy", "Action"], language: "Malayalam", rating: 8, watchedDate: "2026-02-01" }),
+    entry({ title: "Interstellar", director: "Christopher Nolan", genres: ["Sci-Fi", "Drama"], language: "English", rating: 9.5, watchedDate: "2025-12-01", favorite: true }),
+  ];
+
+  it("matches multiple tokens across fields", () => {
+    expect(searchReviews(entries, "chidambaram thriller").map((item) => item.title)).toEqual(["Manjummel Boys"]);
+    expect(searchReviews(entries, "")).toHaveLength(3);
+  });
+
+  it("filters by genre and language and sorts", () => {
+    expect(filterReviews(entries, { genre: "Drama", sort: "rating" }).map((item) => item.title)).toEqual(["Interstellar", "Manjummel Boys"]);
+    expect(filterReviews(entries, { language: "Malayalam", sort: "oldest" }).map((item) => item.title)).toEqual(["Aavesham", "Manjummel Boys"]);
+    expect(filterReviews(entries, { sort: "title" }).map((item) => item.title)).toEqual(["Aavesham", "Interstellar", "Manjummel Boys"]);
+  });
+
+  it("prioritises favourites for the hero", () => {
+    expect(featuredReviews(entries)[0].favorite).toBe(true);
+  });
+
+  it("computes shelves and stats", () => {
+    const shelves = buildShelves(entries);
+    expect(shelves.map((shelf) => shelf.id)).toContain("recent");
+    expect(shelves.map((shelf) => shelf.id)).toContain("favorites");
+    expect(averageRating(entries)).toBeCloseTo(8.83, 2);
+    expect(siteStats(entries).topGenre).toBe("Drama");
+    expect(siteStats(entries).reviewCount).toBe(3);
+  });
+});
+
+describe("formatters", () => {
+  it("formats ratings and runtimes", () => {
+    expect(formatRating(8)).toBe("8");
+    expect(formatRating(8.5)).toBe("8.5");
+    expect(formatRuntime(138)).toBe("2h 18m");
+    expect(formatRuntime(95)).toBe("1h 35m");
+    expect(formatRuntime(45)).toBe("45m");
+    expect(formatRuntime(null)).toBe("");
+  });
+});

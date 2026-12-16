@@ -1,0 +1,283 @@
+import type { ReviewEntry, SiteContent, UpcomingFilm } from "./types";
+
+export const EMPTY_CONTENT: SiteContent = {
+  version: 1,
+  updatedAt: "",
+  site: { title: "Popcorn Verdict", tagline: "", author: "", bio: "", links: [] },
+  entries: [],
+  upcoming: [],
+  featuredIds: [],
+};
+
+function str(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function optionalStr(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function optionalNumber(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && item.trim().length > 0).map((item) => item.trim()) : [];
+}
+
+function sanitizeEntry(raw: Record<string, unknown>): ReviewEntry | null {
+  const title = str(raw.title).trim();
+  if (!title) return null;
+  const ratingRaw = typeof raw.rating === "number" && Number.isFinite(raw.rating) ? raw.rating : 0;
+  return {
+    id: str(raw.id) || title.toLowerCase().replace(/\W+/g, "-"),
+    title,
+    originalTitle: optionalStr(raw.originalTitle),
+    year: optionalNumber(raw.year),
+    director: optionalStr(raw.director),
+    genres: stringList(raw.genres),
+    language: optionalStr(raw.language),
+    runtime: optionalNumber(raw.runtime),
+    posterUrl: optionalStr(raw.posterUrl) ?? null,
+    backdropUrl: optionalStr(raw.backdropUrl) ?? null,
+    rating: Math.max(0, Math.min(10, ratingRaw)),
+    review: str(raw.review),
+    spoiler: Boolean(raw.spoiler),
+    watchedDate: str(raw.watchedDate),
+    rewatch: Boolean(raw.rewatch),
+    favorite: Boolean(raw.favorite),
+    tags: stringList(raw.tags),
+    favoriteScene: optionalStr(raw.favoriteScene),
+    tmdbId: optionalNumber(raw.tmdbId),
+    createdAt: str(raw.createdAt),
+    updatedAt: str(raw.updatedAt),
+  };
+}
+
+function sanitizeUpcoming(raw: Record<string, unknown>): UpcomingFilm | null {
+  const title = str(raw.title).trim();
+  if (!title) return null;
+  return {
+    id: str(raw.id) || title.toLowerCase().replace(/\W+/g, "-"),
+    title,
+    year: optionalNumber(raw.year),
+    releaseDate: optionalStr(raw.releaseDate),
+    language: optionalStr(raw.language),
+    overview: optionalStr(raw.overview),
+    posterUrl: optionalStr(raw.posterUrl) ?? null,
+    backdropUrl: optionalStr(raw.backdropUrl) ?? null,
+    tmdbRating: optionalNumber(raw.tmdbRating),
+    tmdbId: optionalNumber(raw.tmdbId),
+    addedAt: str(raw.addedAt),
+  };
+}
+
+/** Defensive parse of the published site.json payload. */
+export function normalizeContent(raw: unknown): SiteContent {
+  if (!raw || typeof raw !== "object") return EMPTY_CONTENT;
+  const data = raw as Record<string, unknown>;
+  const siteRaw = (data.site && typeof data.site === "object" ? data.site : {}) as Record<string, unknown>;
+  const links = Array.isArray(siteRaw.links)
+    ? siteRaw.links
+        .filter((link): link is Record<string, unknown> => Boolean(link) && typeof link === "object")
+        .map((link) => ({ label: str(link.label).trim(), url: str(link.url).trim() }))
+        .filter((link) => link.label && /^https?:\/\//.test(link.url))
+    : [];
+  const entries = Array.isArray(data.entries)
+    ? data.entries
+        .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object")
+        .map(sanitizeEntry)
+        .filter((item): item is ReviewEntry => item !== null)
+    : [];
+  const upcoming = Array.isArray(data.upcoming)
+    ? data.upcoming
+        .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object")
+        .map(sanitizeUpcoming)
+        .filter((item): item is UpcomingFilm => item !== null)
+    : [];
+  return {
+    version: 1,
+    updatedAt: str(data.updatedAt),
+    site: {
+      title: str(siteRaw.title, "Popcorn Verdict").trim() || "Popcorn Verdict",
+      tagline: str(siteRaw.tagline).trim(),
+      author: str(siteRaw.author).trim(),
+      bio: str(siteRaw.bio).trim(),
+      links,
+    },
+    entries,
+    upcoming,
+    featuredIds: stringList(data.featuredIds),
+  };
+}
+
+export async function loadSiteContent(signal?: AbortSignal): Promise<SiteContent> {
+  const response = await fetch(`./data/site.json${signal ? "" : `?t=${Date.now()}`}`, {
+    signal,
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(`Could not load reviews (HTTP ${response.status})`);
+  return normalizeContent(await response.json());
+}
+
+export function formatRating(rating: number): string {
+  const rounded = Math.round(rating * 2) / 2;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+export function formatRuntime(minutes: number | null | undefined): string {
+  if (!minutes || minutes <= 0) return "";
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  if (hours === 0) return `${mins}m`;
+  return mins === 0 ? `${hours}h` : `${hours}h ${mins}m`;
+}
+
+export function formatDate(date: string): string {
+  if (!date) return "";
+  const parsed = new Date(`${date}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return date;
+  return parsed.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+
+export function searchReviews(entries: ReviewEntry[], query: string): ReviewEntry[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return entries;
+  return entries.filter((entry) => {
+    const haystack = [
+      entry.title,
+      entry.originalTitle ?? "",
+      entry.director ?? "",
+      entry.language ?? "",
+      entry.genres.join(" "),
+      entry.tags.join(" "),
+      entry.review,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return needle
+      .split(/\s+/)
+      .every((token) => haystack.includes(token));
+  });
+}
+
+export type ReviewSort = "newest" | "oldest" | "rating" | "title";
+
+export interface ReviewFilters {
+  query?: string;
+  genre?: string;
+  language?: string;
+  sort?: ReviewSort;
+}
+
+export function filterReviews(entries: ReviewEntry[], filters: ReviewFilters = {}): ReviewEntry[] {
+  let result = searchReviews(entries, filters.query ?? "");
+  if (filters.genre) result = result.filter((entry) => entry.genres.includes(filters.genre as string));
+  if (filters.language) result = result.filter((entry) => entry.language === filters.language);
+  const sort = filters.sort ?? "newest";
+  return [...result].sort((a, b) => {
+    if (sort === "rating") return b.rating - a.rating || a.title.localeCompare(b.title);
+    if (sort === "title") return a.title.localeCompare(b.title);
+    const aDate = a.watchedDate || a.createdAt.slice(0, 10);
+    const bDate = b.watchedDate || b.createdAt.slice(0, 10);
+    const diff = bDate.localeCompare(aDate);
+    return sort === "oldest" ? -diff : diff;
+  });
+}
+
+export function allGenres(entries: ReviewEntry[]): string[] {
+  const counts = new Map<string, number>();
+  for (const entry of entries) {
+    for (const genre of entry.genres) counts.set(genre, (counts.get(genre) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([genre]) => genre);
+}
+
+export function allLanguages(entries: ReviewEntry[]): string[] {
+  const set = new Set<string>();
+  for (const entry of entries) if (entry.language) set.add(entry.language);
+  return [...set].sort((a, b) => a.localeCompare(b));
+}
+
+export function averageRating(entries: ReviewEntry[]): number {
+  if (entries.length === 0) return 0;
+  return entries.reduce((sum, entry) => sum + entry.rating, 0) / entries.length;
+}
+
+export function featuredReviews(entries: ReviewEntry[], limit = 5): ReviewEntry[] {
+  const sorted = [...entries].sort((a, b) => {
+    const fav = Number(b.favorite) - Number(a.favorite);
+    if (fav !== 0) return fav;
+    const rated = b.rating - a.rating;
+    if (rated !== 0) return rated;
+    return (b.watchedDate || "").localeCompare(a.watchedDate || "");
+  });
+  return sorted.slice(0, limit);
+}
+
+export interface Shelf {
+  id: string;
+  title: string;
+  entries: ReviewEntry[];
+}
+
+export function buildShelves(entries: ReviewEntry[], maxGenres = 3): Shelf[] {
+  const shelves: Shelf[] = [];
+  const byRecent = [...entries].sort((a, b) => (b.watchedDate || b.createdAt).localeCompare(a.watchedDate || a.createdAt));
+  if (byRecent.length > 0) shelves.push({ id: "recent", title: "Latest verdicts", entries: byRecent.slice(0, 14) });
+
+  const topRated = [...entries].filter((entry) => entry.rating >= 7).sort((a, b) => b.rating - a.rating || a.title.localeCompare(b.title));
+  if (topRated.length >= 2) shelves.push({ id: "top", title: "Top rated", entries: topRated.slice(0, 14) });
+
+  const favorites = byRecent.filter((entry) => entry.favorite);
+  if (favorites.length >= 2) shelves.push({ id: "favorites", title: "All-time favourites", entries: favorites.slice(0, 14) });
+
+  const genres = allGenres(entries).slice(0, maxGenres);
+  for (const genre of genres) {
+    const inGenre = byRecent.filter((entry) => entry.genres.includes(genre));
+    if (inGenre.length >= 2) {
+      shelves.push({ id: `genre-${genre.toLowerCase()}`, title: `${genre} picks`, entries: inGenre.slice(0, 14) });
+    }
+  }
+  return shelves;
+}
+
+export interface SiteStats {
+  reviewCount: number;
+  averageRating: number;
+  topGenre: string;
+  latestYear: number | null;
+}
+
+export function siteStats(entries: ReviewEntry[]): SiteStats {
+  const topGenre = allGenres(entries)[0] ?? "—";
+  const years = entries.map((entry) => entry.year).filter((year): year is number => typeof year === "number");
+  return {
+    reviewCount: entries.length,
+    averageRating: averageRating(entries),
+    topGenre,
+    latestYear: years.length ? Math.max(...years) : null,
+  };
+}
+
+export function languageLabel(code: string): string {
+  const map: Record<string, string> = {
+    ml: "Malayalam",
+    ta: "Tamil",
+    te: "Telugu",
+    hi: "Hindi",
+    kn: "Kannada",
+    bn: "Bengali",
+    mr: "Marathi",
+    pa: "Punjabi",
+    gu: "Gujarati",
+    en: "English",
+    ja: "Japanese",
+    ko: "Korean",
+    fr: "French",
+    es: "Spanish",
+    de: "German",
+    it: "Italian",
+  };
+  return map[code.toLowerCase()] ?? code;
+}
