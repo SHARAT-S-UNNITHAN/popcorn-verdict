@@ -29,6 +29,9 @@ assert.match(await page.title(), /Popcorn Verdict/);
 // Home: hero + shelves + poster cards.
 assert.ok((await page.locator(".shelf").count()) >= 3, "expected several shelves");
 assert.ok((await page.locator(".poster-card").count()) >= 10, "expected poster cards on home");
+await page.locator(".poster-card").first().waitFor();
+await page.locator(".hero").hover();
+await page.waitForTimeout(250);
 const heroTitle = await page.locator(".hero h1").innerText();
 assert.ok(heroTitle.length > 0);
 await page.locator(".shelf-arrows button").first().click();

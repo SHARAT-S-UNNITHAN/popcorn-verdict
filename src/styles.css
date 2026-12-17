@@ -952,6 +952,17 @@ img {
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.38);
 }
 
+.poster-rating.unrated {
+  color: #e3e8f5;
+  background: rgba(8, 11, 20, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.3);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .poster-fav {
   position: absolute;
   top: 9px;
@@ -1456,6 +1467,17 @@ img {
 
 .review-text p:last-child {
   margin-bottom: 0;
+}
+
+.review-empty {
+  margin: 20px 0 0;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px dashed var(--line-strong);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
 }
 
 .spoiler-gate {

@@ -202,8 +202,19 @@ export function allLanguages(entries: ReviewEntry[]): string[] {
 }
 
 export function averageRating(entries: ReviewEntry[]): number {
-  if (entries.length === 0) return 0;
-  return entries.reduce((sum, entry) => sum + entry.rating, 0) / entries.length;
+  const rated = entries.filter((entry) => entry.rating > 0);
+  if (rated.length === 0) return 0;
+  return rated.reduce((sum, entry) => sum + entry.rating, 0) / rated.length;
+}
+
+function hasVerdict(entry: ReviewEntry): boolean {
+  return entry.rating > 0 || entry.review.trim().length > 0;
+}
+
+function recentTime(entry: ReviewEntry): number {
+  const raw = entry.watchedDate || (entry.createdAt || "").slice(0, 10);
+  const time = Date.parse(raw);
+  return Number.isFinite(time) ? time : 0;
 }
 
 export function featuredReviews(entries: ReviewEntry[], limit = 5): ReviewEntry[] {
@@ -225,16 +236,17 @@ export interface Shelf {
 
 export function buildShelves(entries: ReviewEntry[], maxGenres = 3): Shelf[] {
   const shelves: Shelf[] = [];
-  const byRecent = [...entries].sort((a, b) => (b.watchedDate || b.createdAt).localeCompare(a.watchedDate || a.createdAt));
+  const reviewed = entries.filter(hasVerdict);
+  const byRecent = [...reviewed].sort((a, b) => recentTime(b) - recentTime(a));
   if (byRecent.length > 0) shelves.push({ id: "recent", title: "Latest verdicts", entries: byRecent.slice(0, 14) });
 
-  const topRated = [...entries].filter((entry) => entry.rating >= 7).sort((a, b) => b.rating - a.rating || a.title.localeCompare(b.title));
+  const topRated = reviewed.filter((entry) => entry.rating >= 7).sort((a, b) => b.rating - a.rating || a.title.localeCompare(b.title));
   if (topRated.length >= 2) shelves.push({ id: "top", title: "Top rated", entries: topRated.slice(0, 14) });
 
   const favorites = byRecent.filter((entry) => entry.favorite);
   if (favorites.length >= 2) shelves.push({ id: "favorites", title: "All-time favourites", entries: favorites.slice(0, 14) });
 
-  const genres = allGenres(entries).slice(0, maxGenres);
+  const genres = allGenres(reviewed).slice(0, maxGenres);
   for (const genre of genres) {
     const inGenre = byRecent.filter((entry) => entry.genres.includes(genre));
     if (inGenre.length >= 2) {

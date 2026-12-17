@@ -113,10 +113,14 @@ function PosterCard({ entry, onOpen, rank }: { entry: ReviewEntry; onOpen: (entr
             <PlayIcon /> Read review
           </span>
         </div>
-        <span className="poster-rating">
-          <StarIcon size={11} />
-          {formatRating(entry.rating)}
-        </span>
+        {entry.rating > 0 ? (
+          <span className="poster-rating">
+            <StarIcon size={11} />
+            {formatRating(entry.rating)}
+          </span>
+        ) : (
+          <span className="poster-rating unrated">Unrated</span>
+        )}
         {entry.favorite ? (
           <span className="poster-fav" title="All-time favourite">
             <HeartIcon />
@@ -390,9 +394,13 @@ function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => vo
               <h2>{entry.title}</h2>
               {entry.originalTitle && entry.originalTitle !== entry.title ? <p className="hero-original">{entry.originalTitle}</p> : null}
               <div className="hero-meta">
-                <span className="rating-chip">
-                  <StarIcon /> {formatRating(entry.rating)}<small>/10</small>
-                </span>
+                {entry.rating > 0 ? (
+                  <span className="rating-chip">
+                    <StarIcon /> {formatRating(entry.rating)}<small>/10</small>
+                  </span>
+                ) : (
+                  <span className="meta-pill">Not rated yet</span>
+                )}
                 {entry.year ? <span className="meta-plain">{entry.year}</span> : null}
                 {entry.runtime ? <span className="meta-plain">{formatRuntime(entry.runtime)}</span> : null}
                 {entry.language ? <span className="meta-plain">{languageLabel(entry.language)}</span> : null}
@@ -410,7 +418,11 @@ function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => vo
         </div>
         <div className="review-body">
           <div className="review-meta-row">
-            <span className="review-date">Watched {formatDate(entry.watchedDate)}</span>
+            {entry.watchedDate ? (
+              <span className="review-date">Watched {formatDate(entry.watchedDate)}</span>
+            ) : entry.year ? (
+              <span className="review-date">Released {entry.year}</span>
+            ) : null}
             {entry.tags.length > 0 ? (
               <span className="review-tags">
                 {entry.tags.map((tag) => (
@@ -437,10 +449,14 @@ function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => vo
                 Reveal review
               </button>
             </div>
-          ) : (
+          ) : paragraphs.length > 0 ? (
             <div className="review-text">
-              {paragraphs.length > 0 ? paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>) : <p>No written review yet.</p>}
+              {paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
             </div>
+          ) : (
+            <p className="review-empty">No verdict written for this title yet. It is part of the 2025–2026 release catalogue.</p>
           )}
           {entry.favoriteScene && revealed ? (
             <blockquote className="favourite-scene">
@@ -676,7 +692,7 @@ export default function App() {
                 <Hero entries={featured} onOpen={setSelected} onBrowse={openReviews} />
                 <div className="home-stats">
                   <div className="home-stat">
-                    <span className="home-stat-label">Reviews</span>
+                    <span className="home-stat-label">Titles in journal</span>
                     <strong>{entries.length}</strong>
                   </div>
                   <div className="home-stat">
@@ -728,9 +744,9 @@ export default function App() {
             <div className="reviews-head">
               <div className="reviews-heading">
                 <span className="eyebrow">The archive</span>
-                <h1>All reviews</h1>
+                <h1>All titles</h1>
                 <p>
-                  {filtered.length} of {entries.length} verdicts
+                  {filtered.length} of {entries.length} titles
                 </p>
               </div>
               <div className="review-controls">
