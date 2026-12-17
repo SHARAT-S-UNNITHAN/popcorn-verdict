@@ -16,6 +16,15 @@ async function launchBrowser() {
 
 const browser = await launchBrowser();
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+// Desktop Edge exposes navigator.share, which opens a native dialog; exercise the copy-link fallback instead.
+await page.addInitScript(() => {
+  try {
+    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+  } catch {
+    // Ignore environments where navigator.share cannot be overridden.
+  }
+});
 const consoleErrors = [];
 page.on("pageerror", (error) => consoleErrors.push(String(error)));
 page.on("console", (message) => {
@@ -25,6 +34,37 @@ page.on("console", (message) => {
 await page.goto(baseUrl, { waitUntil: "networkidle" });
 await page.locator(".hero h1").waitFor();
 assert.match(await page.title(), /Popcorn Verdict/);
+
+// Home: quick year/language chips, ranked top-10 shelves and Surprise me.
+assert.ok((await page.locator(".quick-browse").count()) === 1, "expected quick browse chips on home");
+const shelfTitles = await page.locator(".shelf-title-wrap h2").allInnerTexts();
+assert.ok(shelfTitles.some((title) => /Top Malayalam 2026/i.test(title)), `expected a Top Malayalam 2026 shelf, got ${shelfTitles.join(" | ")}`);
+assert.ok(shelfTitles.some((title) => /Top Hindi 2026/i.test(title)), `expected a Top Hindi 2026 shelf, got ${shelfTitles.join(" | ")}`);
+assert.ok((await page.locator(".quick-browse .chip", { hasText: "2026" }).count()) >= 1, "expected a 2026 year chip");
+await page.getByRole("button", { name: /Surprise me/ }).first().click();
+await page.locator(".review-modal").waitFor();
+const surpriseTitle = await page.locator(".review-modal h2").innerText();
+assert.ok(surpriseTitle.length > 0);
+assert.ok(page.url().includes("?review="), `expected review deep link in URL, got ${page.url()}`);
+const sharedUrl = page.url();
+await page.locator(".review-modal .share-btn").click();
+await page.waitForFunction(() => ["Link copied", "Shared"].includes(document.querySelector(".review-modal .share-btn")?.textContent?.trim() ?? ""));
+if ((await page.locator(".review-modal .share-btn").innerText()).includes("Link copied")) {
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), sharedUrl);
+}
+await page.getByRole("button", { name: "Close review" }).click();
+await page.locator(".review-modal").waitFor({ state: "detached" });
+assert.ok(!page.url().includes("?review="), "expected review query to clear after closing");
+
+// Home: quick language chip jumps to the filtered archive.
+await page.locator(".quick-browse .chip", { hasText: "Malayalam" }).click();
+await page.locator(".reviews-view").waitFor();
+const malayalamCount = await page.locator(".poster-grid .poster-card").count();
+assert.ok(malayalamCount >= 10, `expected Malayalam reviews, got ${malayalamCount}`);
+assert.equal(await page.locator(".quick-filter-row .chip.active", { hasText: "Malayalam" }).count(), 1);
+await page.locator(".quick-filter-row .chip", { hasText: "All languages" }).click();
+await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "Home" }).click();
+await page.locator(".hero").waitFor();
 
 // Home: hero + shelves + poster cards.
 assert.ok((await page.locator(".shelf").count()) >= 3, "expected several shelves");
@@ -61,14 +101,28 @@ await page.locator(".review-text").waitFor();
 await page.getByRole("button", { name: "Close review" }).click();
 await page.locator(".review-modal").waitFor({ state: "detached" });
 
-// Genre + language + sort controls.
+// Genre + year + language + sort controls.
 await page.locator(".topbar-search input").fill("");
 await page.locator(".review-controls .chip", { hasText: "Thriller" }).click();
 assert.ok((await page.locator(".poster-grid .poster-card").count()) >= 1);
 await page.locator(".review-controls .chip", { hasText: "All genres" }).click();
+await page.locator(".quick-filter-row .chip", { hasText: "2025" }).click();
+assert.equal(await page.locator(".quick-filter-row .chip.active", { hasText: "2025" }).count(), 1);
+const yearFilteredCount = await page.locator(".poster-grid .poster-card").count();
+assert.ok(yearFilteredCount >= 10, `expected 2025 reviews, got ${yearFilteredCount}`);
+assert.match(await page.locator(".reviews-heading p").innerText(), /^[0-9,]+ of 3119 titles$/);
+await page.locator(".quick-filter-row .chip", { hasText: "All years" }).click();
 await page.locator(".select-row select").nth(1).selectOption("rating");
 const firstTitle = await page.locator(".poster-grid .poster-card .poster-title").first().innerText();
 assert.equal(firstTitle, "Interstellar");
+
+// Shared review deep link opens the review directly.
+const deepPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+await deepPage.goto(sharedUrl, { waitUntil: "networkidle" });
+await deepPage.locator(".review-modal").waitFor();
+assert.match(await deepPage.locator(".review-modal h2").innerText(), new RegExp(surpriseTitle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+assert.match(await deepPage.title(), /Popcorn Verdict/);
+await deepPage.close();
 
 // About modal and attribution.
 await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "About" }).click();

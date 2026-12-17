@@ -1091,7 +1091,7 @@ img {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 660px;
+  max-width: 760px;
 }
 
 .filter-row {
@@ -1156,6 +1156,54 @@ img {
 .select-row select:focus-visible {
   border-color: rgba(255, 182, 46, 0.55);
   box-shadow: 0 0 0 3px rgba(255, 182, 46, 0.14);
+}
+
+.quick-filter-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(13, 17, 28, 0.5);
+}
+
+.quick-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.quick-filter-label {
+  flex: 0 0 78px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.surprise-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-end;
+  min-height: 34px;
+  color: var(--gold);
+  border-color: rgba(255, 182, 46, 0.32);
+  background: var(--gold-soft);
+}
+
+.surprise-btn:hover {
+  color: #1a1204;
+  background: linear-gradient(135deg, #ffe08a, #ffb62e);
+  border-color: transparent;
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .poster-grid {
@@ -1771,6 +1819,25 @@ img {
 }
 
 @media (max-width: 640px) {
+  .quick-filter-block {
+    padding: 10px 11px;
+  }
+
+  .quick-filter-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .quick-filter-label {
+    flex: none;
+  }
+
+  .surprise-btn {
+    align-self: stretch;
+    justify-content: center;
+  }
+
   .app {
     padding: 0 14px;
   }

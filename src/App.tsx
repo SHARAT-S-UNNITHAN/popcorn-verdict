@@ -4,6 +4,7 @@ import {
   EMPTY_CONTENT,
   allGenres,
   allLanguages,
+  allYears,
   averageRating,
   buildShelves,
   featuredReviews,
@@ -13,6 +14,8 @@ import {
   formatRuntime,
   languageLabel,
   loadSiteContent,
+  randomRatedEntry,
+  topLanguages,
 } from "./lib/content";
 import { backdropFor, generatedPoster } from "./lib/poster";
 import type { ReviewEntry, SiteContent, UpcomingFilm } from "./lib/types";
@@ -49,6 +52,63 @@ function CloseIcon() {
       <line x1="19" y1="5" x2="5" y2="19" />
     </svg>
   );
+}
+
+function ShuffleIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 7h3.5c4.5 0 6.5 10 11 10H21" />
+      <path d="M3 17h3.5c1.4 0 2.6-1 3.6-2.3" />
+      <path d="M13.9 9.3C14.9 8 16.1 7 17.5 7H21" />
+      <path d="M18 4l3 3-3 3" />
+      <path d="M18 14l3 3-3 3" />
+    </svg>
+  );
+}
+
+function ShareIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="18" cy="5" r="2.6" />
+      <circle cx="6" cy="12" r="2.6" />
+      <circle cx="18" cy="19" r="2.6" />
+      <path d="M8.3 10.8l7.4-4.4" />
+      <path d="M8.3 13.2l7.4 4.4" />
+    </svg>
+  );
+}
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to the legacy copy path.
+  }
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function reviewShareUrl(entry: ReviewEntry): string {
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set("review", entry.id);
+  return url.toString();
 }
 
 function ChevronIcon({ direction }: { direction: "left" | "right" }) {
@@ -223,7 +283,17 @@ function HeroTitle({ entry }: { entry: ReviewEntry }) {
   );
 }
 
-function Hero({ entries, onOpen, onBrowse }: { entries: ReviewEntry[]; onOpen: (entry: ReviewEntry) => void; onBrowse: () => void }) {
+function Hero({
+  entries,
+  onOpen,
+  onBrowse,
+  onSurprise,
+}: {
+  entries: ReviewEntry[];
+  onOpen: (entry: ReviewEntry) => void;
+  onBrowse: () => void;
+  onSurprise: () => void;
+}) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -285,6 +355,9 @@ function Hero({ entries, onOpen, onBrowse }: { entries: ReviewEntry[]; onOpen: (
           <button type="button" className="btn ghost" onClick={onBrowse}>
             Browse all reviews
           </button>
+          <button type="button" className="btn ghost" onClick={onSurprise}>
+            <ShuffleIcon /> Surprise me
+          </button>
         </div>
       </div>
       <aside className="hero-spotlight" aria-hidden="true">
@@ -336,6 +409,7 @@ function Hero({ entries, onOpen, onBrowse }: { entries: ReviewEntry[]; onOpen: (
 function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => void }) {
   const [revealed, setRevealed] = useState(!entry.spoiler);
   const [copied, setCopied] = useState(false);
+  const [shared, setShared] = useState("");
   const [logoFailed, setLogoFailed] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -353,13 +427,28 @@ function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => vo
   }, [onClose]);
 
   const copy = async () => {
+    const ok = await copyText(`${entry.title} (${entry.year ?? "—"}) — ${formatRating(entry.rating)}/10\n\n${entry.review}`);
+    setCopied(ok);
+    if (ok) window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  const share = async () => {
+    const url = reviewShareUrl(entry);
+    const title = `${entry.title}${entry.year ? ` (${entry.year})` : ""} — Popcorn Verdict`;
+    const text = `${entry.title} — ${formatRating(entry.rating)}/10`;
     try {
-      await navigator.clipboard.writeText(`${entry.title} (${entry.year ?? "—"}) — ${formatRating(entry.rating)}/10\n\n${entry.review}`);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
+      if (navigator.share) {
+        await navigator.share({ title, text, url });
+        setShared("Shared");
+        window.setTimeout(() => setShared(""), 2000);
+        return;
+      }
+    } catch (reason) {
+      if (reason instanceof DOMException && reason.name === "AbortError") return;
     }
+    const ok = await copyText(url);
+    setShared(ok ? "Link copied" : "Copy failed");
+    window.setTimeout(() => setShared(""), 2200);
   };
 
   const backdrop = backdropFor(entry, entry.id);
@@ -434,6 +523,9 @@ function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => vo
             ) : null}
             <button type="button" className="btn mini" onClick={copy}>
               {copied ? "Copied" : "Copy review"}
+            </button>
+            <button type="button" className="btn mini share-btn" onClick={() => void share()}>
+              <ShareIcon /> {shared || "Share link"}
             </button>
           </div>
           {entry.cast && entry.cast.length > 0 ? (
@@ -536,6 +628,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<"home" | "reviews">("home");
   const [query, setQuery] = useState("");
+  const [year, setYear] = useState<number | "">("");
   const [genre, setGenre] = useState("");
   const [language, setLanguage] = useState("");
   const [sort, setSort] = useState<"newest" | "oldest" | "rating" | "title">("newest");
@@ -546,7 +639,7 @@ export default function App() {
 
   useEffect(() => {
     setVisibleCount(60);
-  }, [query, genre, language, sort]);
+  }, [query, year, genre, language, sort]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -600,9 +693,12 @@ export default function App() {
   const shelves = useMemo(() => buildShelves(entries), [entries]);
   const genres = useMemo(() => allGenres(entries), [entries]);
   const languages = useMemo(() => allLanguages(entries), [entries]);
+  const years = useMemo(() => allYears(entries), [entries]);
+  const quickLanguages = useMemo(() => topLanguages(entries, 10), [entries]);
+  const homeLanguages = useMemo(() => topLanguages(entries, 6), [entries]);
   const filtered = useMemo(
-    () => filterReviews(entries, { query, genre, language, sort }),
-    [entries, query, genre, language, sort],
+    () => filterReviews(entries, { query, year, genre, language, sort }),
+    [entries, query, year, genre, language, sort],
   );
   const avg = entries.length ? averageRating(entries) : 0;
   const lastUpdated = useMemo(() => {
@@ -617,6 +713,76 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const openReview = (entry: ReviewEntry) => {
+    setSelected(entry);
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("review") !== entry.id) {
+        url.searchParams.set("review", entry.id);
+        window.history.replaceState({}, "", url);
+      }
+    } catch {
+      // URL updates are optional (for example on file:// previews).
+    }
+  };
+
+  const closeReview = () => {
+    setSelected(null);
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("review")) {
+        url.searchParams.delete("review");
+        window.history.replaceState({}, "", url);
+      }
+    } catch {
+      // Ignore.
+    }
+  };
+
+  // Open a shared review link such as ?review=manjummel-boys.
+  useEffect(() => {
+    if (loading || error || selected) return;
+    let id = "";
+    try {
+      id = new URLSearchParams(window.location.search).get("review") ?? "";
+    } catch {
+      id = "";
+    }
+    if (!id) return;
+    const entry = entries.find((item) => item.id === id) ?? entries.find((item) => item.id.toLowerCase() === id.toLowerCase());
+    if (entry) setSelected(entry);
+  }, [loading, error, entries, selected]);
+
+  // Keep the tab title and description in sync for sharing.
+  useEffect(() => {
+    const baseTitle = `${content.site.title || "Popcorn Verdict"} — Movie Reviews`;
+    const baseDescription =
+      "Popcorn Verdict — movie reviews by Sharat S Unnithan. A colorful poster wall of honest verdicts on Malayalam, Indian and world cinema.";
+    document.title = selected
+      ? `${selected.title}${selected.year ? ` (${selected.year})` : ""} — ${formatRating(selected.rating)}/10 — Popcorn Verdict`
+      : baseTitle;
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) {
+      const excerpt = selected ? selected.review.replace(/\s+/g, " ").trim() : "";
+      meta.setAttribute("content", selected ? `${selected.title} review: ${excerpt.slice(0, 150)}${excerpt.length > 150 ? "…" : ""}` : baseDescription);
+    }
+  }, [selected, content.site.title]);
+
+  const surprise = () => {
+    const pick = randomRatedEntry(entries, selected?.id);
+    if (pick) openReview(pick);
+  };
+
+  const browseWith = (patch: { year?: number | ""; language?: string }) => {
+    if ("year" in patch) setYear(patch.year ?? "");
+    if ("language" in patch) setLanguage(patch.language ?? "");
+    setQuery("");
+    setGenre("");
+    setSort("newest");
+    setView("reviews");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const onHeaderSearch = (value: string) => {
     setQuery(value);
     if (value.trim() && view === "home") setView("reviews");
@@ -624,6 +790,7 @@ export default function App() {
 
   const clearFilters = () => {
     setQuery("");
+    setYear("");
     setGenre("");
     setLanguage("");
     setSort("newest");
@@ -700,7 +867,7 @@ export default function App() {
               </div>
             ) : (
               <>
-                <Hero entries={featured} onOpen={setSelected} onBrowse={openReviews} />
+                <Hero entries={featured} onOpen={openReview} onBrowse={openReviews} onSurprise={surprise} />
                 <div className="home-stats">
                   <div className="home-stat">
                     <span className="home-stat-label">Titles in journal</span>
@@ -719,15 +886,40 @@ export default function App() {
                     <strong>{content.upcoming.length}</strong>
                   </div>
                 </div>
+                <section className="quick-browse" aria-label="Quick browse by year and language">
+                  <div className="quick-browse-group">
+                    <span className="quick-browse-label">Browse by year</span>
+                    <div className="filter-row">
+                      {years.map((item) => (
+                        <button key={item} type="button" className="chip" onClick={() => browseWith({ year: item, language: "" })}>
+                          {item}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="quick-browse-group">
+                    <span className="quick-browse-label">Browse by language</span>
+                    <div className="filter-row">
+                      {homeLanguages.map((item) => (
+                        <button key={item} type="button" className="chip" onClick={() => browseWith({ year: "", language: item })}>
+                          {languageLabel(item)}
+                        </button>
+                      ))}
+                      <button type="button" className="chip quick-all" onClick={openReviews}>
+                        All titles
+                      </button>
+                    </div>
+                  </div>
+                </section>
                 <div className="shelves">
                   {shelves.map((shelf, index) => (
                     <Shelf
                       key={shelf.id}
                       title={shelf.title}
                       entries={shelf.entries}
-                      onOpen={setSelected}
-                      accent={index === 0 ? "Fresh" : shelf.id === "top" ? "Top 10" : shelf.id === "favorites" ? "Loved" : undefined}
-                      ranked={shelf.id === "top"}
+                      onOpen={openReview}
+                      accent={shelf.accent ?? (index === 0 ? "Fresh" : shelf.id === "top" ? "Top 10" : shelf.id === "favorites" ? "Loved" : undefined)}
+                      ranked={shelf.ranked ?? shelf.id === "top"}
                     />
                   ))}
                   {content.upcoming.length > 0 ? (
@@ -761,6 +953,34 @@ export default function App() {
                 </p>
               </div>
               <div className="review-controls">
+                <div className="quick-filter-block">
+                  <div className="quick-filter-row">
+                    <span className="quick-filter-label">Year</span>
+                    <div className="filter-row">
+                      <button type="button" className={year === "" ? "chip active" : "chip"} onClick={() => setYear("")}>
+                        All years
+                      </button>
+                      {years.map((item) => (
+                        <button key={item} type="button" className={year === item ? "chip active" : "chip"} onClick={() => setYear(year === item ? "" : item)}>
+                          {item}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="quick-filter-row">
+                    <span className="quick-filter-label">Quick picks</span>
+                    <div className="filter-row">
+                      <button type="button" className={language === "" ? "chip active" : "chip"} onClick={() => setLanguage("")}>
+                        All languages
+                      </button>
+                      {quickLanguages.slice(0, 6).map((item) => (
+                        <button key={item} type="button" className={language === item ? "chip active" : "chip"} onClick={() => setLanguage(language === item ? "" : item)}>
+                          {languageLabel(item)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
                 <div className="filter-row">
                   <button type="button" className={genre === "" ? "chip active" : "chip"} onClick={() => setGenre("")}>
                     All genres
@@ -797,6 +1017,9 @@ export default function App() {
                       <option value="title">Title A–Z</option>
                     </select>
                   </label>
+                  <button type="button" className="btn mini surprise-btn" onClick={surprise}>
+                    <ShuffleIcon /> Surprise me
+                  </button>
                 </div>
               </div>
             </div>
@@ -813,7 +1036,7 @@ export default function App() {
               <>
                 <div className="poster-grid">
                   {filtered.slice(0, visibleCount).map((entry) => (
-                    <PosterCard key={entry.id} entry={entry} onOpen={setSelected} />
+                    <PosterCard key={entry.id} entry={entry} onOpen={openReview} />
                   ))}
                 </div>
                 {filtered.length > visibleCount ? (
@@ -845,7 +1068,7 @@ export default function App() {
         </div>
       </footer>
 
-      {selected ? <ReviewModal entry={selected} onClose={() => setSelected(null)} /> : null}
+      {selected ? <ReviewModal entry={selected} onClose={closeReview} /> : null}
       {aboutOpen ? <AboutModal content={content} onClose={() => setAboutOpen(false)} /> : null}
     </div>
   );

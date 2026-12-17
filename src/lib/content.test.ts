@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  allYears,
   averageRating,
   buildShelves,
   featuredReviews,
@@ -7,8 +8,10 @@ import {
   formatRating,
   formatRuntime,
   normalizeContent,
+  randomRatedEntry,
   searchReviews,
   siteStats,
+  topLanguages,
 } from "./content";
 import type { ReviewEntry } from "./types";
 
@@ -72,6 +75,34 @@ describe("search and filters", () => {
 
   it("prioritises favourites for the hero", () => {
     expect(featuredReviews(entries)[0].favorite).toBe(true);
+  });
+
+  it("filters by year and builds ranked top-10 shelves per language and year", () => {
+    const many = [
+      ...[1, 2, 3, 4].map((n) => entry({ title: `Mal A${n}`, language: "Malayalam", year: 2026, rating: 6 + n * 0.5, watchedDate: `2026-02-0${n}` })),
+      ...[1, 2, 3, 4].map((n) => entry({ title: `Mal B${n}`, language: "Malayalam", year: 2025, rating: 5 + n * 0.5, watchedDate: `2025-02-0${n}` })),
+      ...[1, 2, 3, 4].map((n) => entry({ title: `Hin A${n}`, language: "Hindi", year: 2026, rating: 7 + n * 0.25, watchedDate: `2026-03-0${n}` })),
+    ];
+    expect(allYears(many)).toEqual([2026, 2025]);
+    expect(topLanguages(many, 2)).toEqual(["Malayalam", "Hindi"]);
+    expect(filterReviews(many, { year: 2025 })).toHaveLength(4);
+    expect(filterReviews(many, { language: "Hindi", year: 2026 })).toHaveLength(4);
+
+    const shelves = buildShelves(many);
+    const mal2026 = shelves.find((shelf) => shelf.id === "top-malayalam-2026");
+    expect(mal2026?.title).toBe("Top Malayalam 2026");
+    expect(mal2026?.ranked).toBe(true);
+    expect(mal2026?.entries.map((item) => item.title)).toEqual(["Mal A4", "Mal A3", "Mal A2", "Mal A1"]);
+    expect(mal2026?.entries.length).toBeLessThanOrEqual(10);
+    expect(shelves.find((shelf) => shelf.id === "top-hindi-2026")?.title).toBe("Top Hindi 2026");
+    expect(shelves.some((shelf) => shelf.id === "top-malayalam-2025")).toBe(true);
+  });
+
+  it("picks a random rated entry without repeating the current one", () => {
+    const entriesWithNoRating = [...entries, entry({ title: "Unrated", rating: 0 })];
+    expect(randomRatedEntry(entriesWithNoRating, null, () => 0)?.title).toBe("Manjummel Boys");
+    expect(randomRatedEntry(entriesWithNoRating, "Manjummel Boys", () => 0)?.title).not.toBe("Unrated");
+    expect(randomRatedEntry([entry({ title: "Unrated", rating: 0 })])).toBeNull();
   });
 
   it("computes shelves and stats", () => {

@@ -167,6 +167,7 @@ export type ReviewSort = "newest" | "oldest" | "rating" | "title";
 
 export interface ReviewFilters {
   query?: string;
+  year?: number | "";
   genre?: string;
   language?: string;
   sort?: ReviewSort;
@@ -174,6 +175,7 @@ export interface ReviewFilters {
 
 export function filterReviews(entries: ReviewEntry[], filters: ReviewFilters = {}): ReviewEntry[] {
   let result = searchReviews(entries, filters.query ?? "");
+  if (filters.year) result = result.filter((entry) => entry.year === filters.year);
   if (filters.genre) result = result.filter((entry) => entry.genres.includes(filters.genre as string));
   if (filters.language) result = result.filter((entry) => entry.language === filters.language);
   const sort = filters.sort ?? "newest";
@@ -198,6 +200,30 @@ export function allGenres(entries: ReviewEntry[]): string[] {
     for (const genre of entry.genres) counts.set(genre, (counts.get(genre) ?? 0) + 1);
   }
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([genre]) => genre);
+}
+
+export function allYears(entries: ReviewEntry[]): number[] {
+  const set = new Set<number>();
+  for (const entry of entries) if (typeof entry.year === "number") set.add(entry.year);
+  return [...set].sort((a, b) => b - a);
+}
+
+export function topLanguages(entries: ReviewEntry[], limit = 10): string[] {
+  const counts = new Map<string, number>();
+  for (const entry of entries) {
+    if (entry.language) counts.set(entry.language, (counts.get(entry.language) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || languageLabel(a[0]).localeCompare(languageLabel(b[0])))
+    .slice(0, limit)
+    .map(([language]) => language);
+}
+
+export function randomRatedEntry(entries: ReviewEntry[], excludeId?: string | null, random: () => number = Math.random): ReviewEntry | null {
+  const pool = entries.filter((entry) => entry.rating > 0 && entry.id !== excludeId);
+  if (pool.length === 0) return null;
+  const index = Math.min(pool.length - 1, Math.floor(random() * pool.length));
+  return pool[index];
 }
 
 export function allLanguages(entries: ReviewEntry[]): string[] {
@@ -237,32 +263,54 @@ export interface Shelf {
   id: string;
   title: string;
   entries: ReviewEntry[];
+  accent?: string;
+  ranked?: boolean;
 }
 
 export function buildShelves(entries: ReviewEntry[], maxGenres = 3): Shelf[] {
   const shelves: Shelf[] = [];
   const reviewed = entries.filter(hasVerdict);
   const byRecent = [...reviewed].sort((a, b) => recentTime(b) - recentTime(a));
-  if (byRecent.length > 0) shelves.push({ id: "recent", title: "Latest verdicts", entries: byRecent.slice(0, 14) });
+  if (byRecent.length > 0) shelves.push({ id: "recent", title: "Latest verdicts", entries: byRecent.slice(0, 14), accent: "Fresh" });
 
   // Year shelves are derived from the journal itself, so they update as new years are added.
   const years = [...new Set(reviewed.map((entry) => entry.year).filter((year): year is number => typeof year === "number"))].sort((a, b) => b - a);
   for (const year of years.slice(0, 2)) {
     const inYear = byRecent.filter((entry) => entry.year === year);
-    if (inYear.length >= 2) shelves.push({ id: `year-${year}`, title: `${year} verdicts`, entries: inYear.slice(0, 14) });
+    if (inYear.length >= 2) shelves.push({ id: `year-${year}`, title: `${year} verdicts`, entries: inYear.slice(0, 14), accent: "Year" });
   }
 
   const topRated = reviewed.filter((entry) => entry.rating >= 7).sort((a, b) => b.rating - a.rating || a.title.localeCompare(b.title));
-  if (topRated.length >= 2) shelves.push({ id: "top", title: "Top rated", entries: topRated.slice(0, 14) });
+  if (topRated.length >= 2) shelves.push({ id: "top", title: "Top rated", entries: topRated.slice(0, 14), accent: "Top 10", ranked: true });
+
+  // Ranked "Top 10" shelves for the biggest languages in the latest two years.
+  const shelfYears = [...new Set(reviewed.map((entry) => entry.year).filter((year): year is number => typeof year === "number"))].sort((a, b) => b - a).slice(0, 2);
+  for (const language of topLanguages(reviewed, 4)) {
+    for (const year of shelfYears) {
+      const ranked = reviewed
+        .filter((entry) => entry.language === language && entry.year === year && entry.rating > 0)
+        .sort((a, b) => b.rating - a.rating || a.title.localeCompare(b.title))
+        .slice(0, 10);
+      if (ranked.length >= 3) {
+        shelves.push({
+          id: `top-${language.toLowerCase()}-${year}`,
+          title: `Top ${languageLabel(language)} ${year}`,
+          entries: ranked,
+          accent: "Top 10",
+          ranked: true,
+        });
+      }
+    }
+  }
 
   const favorites = byRecent.filter((entry) => entry.favorite);
-  if (favorites.length >= 2) shelves.push({ id: "favorites", title: "All-time favourites", entries: favorites.slice(0, 14) });
+  if (favorites.length >= 2) shelves.push({ id: "favorites", title: "All-time favourites", entries: favorites.slice(0, 14), accent: "Loved" });
 
   const genres = allGenres(reviewed).slice(0, maxGenres);
   for (const genre of genres) {
     const inGenre = byRecent.filter((entry) => entry.genres.includes(genre));
     if (inGenre.length >= 2) {
-      shelves.push({ id: `genre-${genre.toLowerCase()}`, title: `${genre} picks`, entries: inGenre.slice(0, 14) });
+      shelves.push({ id: `genre-${genre.toLowerCase()}`, title: `${genre} picks`, entries: inGenre.slice(0, 14), accent: "Genre" });
     }
   }
   return shelves;
