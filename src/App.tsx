@@ -605,6 +605,12 @@ export default function App() {
     [entries, query, genre, language, sort],
   );
   const avg = entries.length ? averageRating(entries) : 0;
+  const lastUpdated = useMemo(() => {
+    const stamps = [content.updatedAt, ...content.entries.map((entry) => entry.updatedAt), ...content.upcoming.map((film) => film.addedAt)]
+      .map((value) => Date.parse(value))
+      .filter((value) => Number.isFinite(value));
+    return stamps.length ? new Date(Math.max(...stamps)).toISOString() : "";
+  }, [content]);
 
   const openReviews = () => {
     setView("reviews");
@@ -834,7 +840,7 @@ export default function App() {
           </div>
         </div>
         <div className="footer-note">
-          {content.updatedAt ? <span>Last updated {formatDate(content.updatedAt.slice(0, 10))}</span> : null}
+          {lastUpdated ? <span>Last updated {formatDate(lastUpdated.slice(0, 10))}</span> : null}
           <TmdbBrand compact />
         </div>
       </footer>

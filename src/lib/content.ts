@@ -184,10 +184,10 @@ export function filterReviews(entries: ReviewEntry[], filters: ReviewFilters = {
     const bDate = b.watchedDate || b.createdAt.slice(0, 10);
     const diff = bDate.localeCompare(aDate);
     if (sort === "oldest") return -diff;
-    // Keep written verdicts ahead of the unrated catalogue on "newest first".
-    const aReviewed = a.rating > 0 || a.review.trim().length > 0;
-    const bReviewed = b.rating > 0 || b.review.trim().length > 0;
-    if (aReviewed !== bReviewed) return aReviewed ? -1 : 1;
+    // Keep personally watched reviews first, then the catalogue by release date.
+    const aDated = Boolean(a.watchedDate);
+    const bDated = Boolean(b.watchedDate);
+    if (aDated !== bDated) return aDated ? -1 : 1;
     return diff;
   });
 }
@@ -244,6 +244,13 @@ export function buildShelves(entries: ReviewEntry[], maxGenres = 3): Shelf[] {
   const reviewed = entries.filter(hasVerdict);
   const byRecent = [...reviewed].sort((a, b) => recentTime(b) - recentTime(a));
   if (byRecent.length > 0) shelves.push({ id: "recent", title: "Latest verdicts", entries: byRecent.slice(0, 14) });
+
+  // Year shelves are derived from the journal itself, so they update as new years are added.
+  const years = [...new Set(reviewed.map((entry) => entry.year).filter((year): year is number => typeof year === "number"))].sort((a, b) => b - a);
+  for (const year of years.slice(0, 2)) {
+    const inYear = byRecent.filter((entry) => entry.year === year);
+    if (inYear.length >= 2) shelves.push({ id: `year-${year}`, title: `${year} verdicts`, entries: inYear.slice(0, 14) });
+  }
 
   const topRated = reviewed.filter((entry) => entry.rating >= 7).sort((a, b) => b.rating - a.rating || a.title.localeCompare(b.title));
   if (topRated.length >= 2) shelves.push({ id: "top", title: "Top rated", entries: topRated.slice(0, 14) });
