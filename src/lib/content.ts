@@ -183,7 +183,12 @@ export function filterReviews(entries: ReviewEntry[], filters: ReviewFilters = {
     const aDate = a.watchedDate || a.createdAt.slice(0, 10);
     const bDate = b.watchedDate || b.createdAt.slice(0, 10);
     const diff = bDate.localeCompare(aDate);
-    return sort === "oldest" ? -diff : diff;
+    if (sort === "oldest") return -diff;
+    // Keep written verdicts ahead of the unrated catalogue on "newest first".
+    const aReviewed = a.rating > 0 || a.review.trim().length > 0;
+    const bReviewed = b.rating > 0 || b.review.trim().length > 0;
+    if (aReviewed !== bReviewed) return aReviewed ? -1 : 1;
+    return diff;
   });
 }
 

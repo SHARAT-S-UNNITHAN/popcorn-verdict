@@ -541,7 +541,12 @@ export default function App() {
   const [sort, setSort] = useState<"newest" | "oldest" | "rating" | "title">("newest");
   const [selected, setSelected] = useState<ReviewEntry | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(60);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setVisibleCount(60);
+  }, [query, genre, language, sort]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -799,11 +804,20 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <div className="poster-grid">
-                {filtered.map((entry) => (
-                  <PosterCard key={entry.id} entry={entry} onOpen={setSelected} />
-                ))}
-              </div>
+              <>
+                <div className="poster-grid">
+                  {filtered.slice(0, visibleCount).map((entry) => (
+                    <PosterCard key={entry.id} entry={entry} onOpen={setSelected} />
+                  ))}
+                </div>
+                {filtered.length > visibleCount ? (
+                  <div className="load-more">
+                    <button type="button" className="btn mini" onClick={() => setVisibleCount((count) => count + 60)}>
+                      Show more titles ({filtered.length - visibleCount} remaining)
+                    </button>
+                  </div>
+                ) : null}
+              </>
             )}
           </section>
         )}
