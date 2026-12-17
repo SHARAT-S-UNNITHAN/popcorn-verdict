@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T08:22:21.098Z",
+  "updatedAt": "2026-12-17T15:24:44.710Z",
   "site": {
     "title": "Popcorn Verdict",
     "tagline": "Honest verdicts on Malayalam, Indian and world cinema.",
@@ -119959,14 +119959,42 @@
       "tmdbRating": null,
       "tmdbId": 1544033,
       "addedAt": "2026-12-16T00:00:00.000Z"
+    },
+    {
+      "id": "tmdb-1733518",
+      "title": "Bouma",
+      "year": 2026,
+      "releaseDate": "2026-11-12",
+      "language": "Malayalam",
+      "overview": "A struggling singer returns to an isolated, secret-shrouded estate tied to her own forgotten past. Simultaneously, a police investigation into a series of missing women intersects with the estate, blurring past memories and active crime.",
+      "posterUrl": "https://image.tmdb.org/t/p/w500/l526Yk6NJeEhxSx9dmRMPOwt3tT.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w1280/4tD7acmUkvWklzOYEHjyYJ6VWMl.jpg",
+      "tmdbRating": 6.2,
+      "tmdbId": 1733518,
+      "addedAt": "2026-12-17T15:23:24.304Z"
+    },
+    {
+      "id": "tmdb-1544847",
+      "title": "Pradhama Drishtiya Kuttakkar",
+      "year": 2026,
+      "releaseDate": "2026-09-11",
+      "language": "Malayalam",
+      "overview": "After her husband's tragic death, Aleena joins the police force through a compassionate appointment. What begins as a quiet new chapter soon turns into a high-stakes battle of wits and courage, testing everything she believes about justice, loyalty, and herself.",
+      "posterUrl": "https://image.tmdb.org/t/p/w500/zrvnu0M5NkO7aniAhfLYi3xGK7E.jpg",
+      "backdropUrl": "https://image.tmdb.org/t/p/w1280/zmfUqsFcQs6BjLJStofM5MD2l7L.jpg",
+      "tmdbRating": 6.1,
+      "tmdbId": 1544847,
+      "addedAt": "2026-12-17T15:23:26.770Z"
     }
   ],
   "featuredIds": [
     "entry-mxqdh9bt-w608x",
     "mayan-chapter-1-2026",
+    "l-o-law-and-order-2026",
     "manjummel-boys-2024",
     "rrr-2022",
     "interstellar-2014",
-    "maaran-2026"
+    "maaran-2026",
+    "aasha-2026"
   ]
 }
