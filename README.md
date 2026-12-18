@@ -4,6 +4,24 @@ A read-only movie review journal by **Sharat S Unnithan** — a colorful poster 
 
 Live site: <https://sharat-s-unnithan.github.io/popcorn-verdict/>
 
+## Popcorn Verdict Studio
+
+The public site is read-only, but it is powered by **Popcorn Verdict Studio** — a private desktop (Electron) and Android companion app that keeps this journal up to date.
+
+The Studio handles the parts that never belong in a public repo: searching TMDB, writing and editing reviews, private drafts and watchlists, arranging the **On the radar** shelf, previewing every change, and publishing one atomic update to this site. It also includes a passcode lock with Android fingerprint unlock.
+
+![Animated tour of Popcorn Verdict Studio](docs/studio/studio-tour.gif)
+
+| Desktop | Android |
+| :---: | :---: |
+| ![Popcorn Verdict Studio on desktop](docs/studio/desktop-layout.png) | ![Popcorn Verdict Studio on Android](docs/studio/android-publish.png) |
+
+### Source code and custom builds
+
+**The Studio admin source code is not published here.** Keeping it private keeps tokens and admin-only code out of the public site.
+
+If you want the Studio source code, a custom version for your own site, or something similar built from scratch, I offer **paid software development at low cost**. Contact **Sharat S Unnithan** at [sharatsunnithan3@gmail.com](mailto:sharatsunnithan3@gmail.com) to discuss it.
+
 ## What's inside
 
 - **Home** — rotating hero backdrop, featured verdicts, shelves built from the published reviews (latest, top rated, all-time favourites, genre picks) and the upcoming "On the radar" row.
