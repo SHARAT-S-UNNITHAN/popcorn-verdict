@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { chromium } from "playwright";
 
 const baseUrl = process.env.PREVIEW_URL || "http://127.0.0.1:4173";
@@ -159,6 +160,8 @@ assert.equal(await page.locator(".upcoming-shelf .shelf-arrows button").count(),
 assert.match(await page.locator(".upcoming-card .poster-soon").first().innerText(), /in \d+ days|tomorrow|in cinemas/i);
 const upcomingTitles = await page.locator(".upcoming-card .poster-title").allInnerTexts();
 assert.ok(upcomingTitles.length >= 3);
+const publishedSite = JSON.parse(fs.readFileSync(new URL("../public/data/site.json", import.meta.url), "utf8"));
+assert.deepEqual(upcomingTitles, publishedSite.upcoming.map((film) => film.title), "On the radar follows the manual Studio shelf order");
 
 // Mobile layout smoke test.
 await page.setViewportSize({ width: 390, height: 844 });

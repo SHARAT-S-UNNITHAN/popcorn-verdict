@@ -17,7 +17,6 @@ import {
   loadSiteContent,
   randomRatedEntry,
   topLanguages,
-  sortUpcomingFilms,
   upcomingStatus,
   type ReviewSort,
 } from "./lib/content";
@@ -276,20 +275,19 @@ function UpcomingCard({ film }: { film: UpcomingFilm }) {
 
 function UpcomingShelf({ films }: { films: UpcomingFilm[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const sorted = useMemo(() => sortUpcomingFilms(films), [films]);
   const scrollBy = (direction: number) => {
     const track = trackRef.current;
     if (!track) return;
     track.scrollBy({ left: direction * Math.max(300, track.clientWidth * 0.8), behavior: "smooth" });
   };
-  if (sorted.length === 0) return null;
+  if (films.length === 0) return null;
   return (
     <section className="shelf upcoming-shelf" aria-label="On the radar" data-testid="upcoming-shelf">
       <div className="shelf-head">
         <div className="shelf-title-wrap">
           <span className="shelf-accent">Coming soon</span>
           <h2>On the radar</h2>
-          <span className="shelf-count">{sorted.length} titles</span>
+          <span className="shelf-count">{films.length} titles</span>
         </div>
         <div className="shelf-arrows">
           <button type="button" onClick={() => scrollBy(-1)} aria-label="Scroll On the radar left">
@@ -301,7 +299,7 @@ function UpcomingShelf({ films }: { films: UpcomingFilm[] }) {
         </div>
       </div>
       <div className="shelf-track upcoming-track" ref={trackRef}>
-        {sorted.map((film) => (
+        {films.map((film) => (
           <UpcomingCard key={film.id} film={film} />
         ))}
       </div>

@@ -175,6 +175,11 @@ describe("upcoming radar", () => {
     expect(sortUpcomingFilms(films).map((film) => film.title)).not.toEqual(films.map((film) => film.title));
   });
 
+  it("keeps the saved upcoming order when normalising content", () => {
+    const content = normalizeContent({ upcoming: [films[2], films[0], films[1]] });
+    expect(content.upcoming.map((film) => film.id)).toEqual(["soon", "late", "tba"]);
+  });
+
   it("labels countdowns relative to a fixed day", () => {
     expect(upcomingStatus("2026-12-18", "2026-12-18")).toMatchObject({ key: "released", label: "In cinemas" });
     expect(upcomingStatus("2026-12-19", "2026-12-18")).toMatchObject({ key: "soon", label: "Tomorrow" });
