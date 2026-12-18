@@ -28,6 +28,8 @@ export interface ReviewEntry {
   tags: string[];
   favoriteScene?: string;
   tmdbId?: number | null;
+  /** Public release date (YYYY-MM-DD) when known. */
+  releaseDate?: string;
   createdAt: string;
   updatedAt: string;
 }

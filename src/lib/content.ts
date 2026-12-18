@@ -51,6 +51,7 @@ function sanitizeEntry(raw: Record<string, unknown>): ReviewEntry | null {
     tags: stringList(raw.tags),
     favoriteScene: optionalStr(raw.favoriteScene),
     tmdbId: optionalNumber(raw.tmdbId),
+    releaseDate: optionalStr(raw.releaseDate),
     createdAt: str(raw.createdAt),
     updatedAt: str(raw.updatedAt),
   };
@@ -163,7 +164,15 @@ export function searchReviews(entries: ReviewEntry[], query: string): ReviewEntr
   });
 }
 
-export type ReviewSort = "newest" | "oldest" | "rating" | "title";
+export type ReviewSort =
+  | "newest"
+  | "oldest"
+  | "rating"
+  | "rating-asc"
+  | "title"
+  | "title-desc"
+  | "year-desc"
+  | "year-asc";
 
 export interface ReviewFilters {
   query?: string;
@@ -179,9 +188,14 @@ export function filterReviews(entries: ReviewEntry[], filters: ReviewFilters = {
   if (filters.genre) result = result.filter((entry) => entry.genres.includes(filters.genre as string));
   if (filters.language) result = result.filter((entry) => entry.language === filters.language);
   const sort = filters.sort ?? "newest";
+  const yearValue = (item: ReviewEntry) => (typeof item.year === "number" ? item.year : 0);
   return [...result].sort((a, b) => {
     if (sort === "rating") return b.rating - a.rating || a.title.localeCompare(b.title);
+    if (sort === "rating-asc") return a.rating - b.rating || a.title.localeCompare(b.title);
     if (sort === "title") return a.title.localeCompare(b.title);
+    if (sort === "title-desc") return b.title.localeCompare(a.title);
+    if (sort === "year-desc") return yearValue(b) - yearValue(a) || b.rating - a.rating || a.title.localeCompare(b.title);
+    if (sort === "year-asc") return yearValue(a) - yearValue(b) || b.rating - a.rating || a.title.localeCompare(b.title);
     const aDate = a.watchedDate || a.createdAt.slice(0, 10);
     const bDate = b.watchedDate || b.createdAt.slice(0, 10);
     const diff = bDate.localeCompare(aDate);
@@ -314,6 +328,37 @@ export function buildShelves(entries: ReviewEntry[], maxGenres = 3): Shelf[] {
     }
   }
   return shelves;
+}
+
+export interface UpcomingStatus {
+  key: "upcoming" | "soon" | "released" | "unknown";
+  label: string;
+  days: number | null;
+}
+
+function dayTime(value: string | null | undefined): number | null {
+  if (!value) return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value.trim());
+  if (!match) return null;
+  const time = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return Number.isFinite(time) ? time : null;
+}
+
+export function upcomingStatus(releaseDate: string | null | undefined, today = new Date().toISOString().slice(0, 10)): UpcomingStatus {
+  const release = dayTime(releaseDate);
+  const now = dayTime(today);
+  if (release === null || now === null) return { key: "unknown", label: "Date TBA", days: null };
+  const days = Math.round((release - now) / 86400000);
+  if (days <= 0) return { key: "released", label: "In cinemas", days };
+  if (days === 1) return { key: "soon", label: "Tomorrow", days };
+  if (days <= 30) return { key: "soon", label: `In ${days} days`, days };
+  return { key: "upcoming", label: "Coming soon", days };
+}
+
+/** Soonest release first; undated titles stay at the end in their saved order. */
+export function sortUpcomingFilms(films: UpcomingFilm[]): UpcomingFilm[] {
+  const key = (film: UpcomingFilm) => film.releaseDate?.trim() || "9999-99-99";
+  return [...films].sort((a, b) => key(a).localeCompare(key(b)) || a.title.localeCompare(b.title));
 }
 
 export interface SiteStats {

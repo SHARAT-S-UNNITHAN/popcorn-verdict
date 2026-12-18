@@ -11,9 +11,11 @@ import {
   randomRatedEntry,
   searchReviews,
   siteStats,
+  sortUpcomingFilms,
   topLanguages,
+  upcomingStatus,
 } from "./content";
-import type { ReviewEntry } from "./types";
+import type { ReviewEntry, UpcomingFilm } from "./types";
 
 function entry(overrides: Partial<ReviewEntry>): ReviewEntry {
   return {
@@ -71,6 +73,19 @@ describe("search and filters", () => {
     expect(filterReviews(entries, { genre: "Drama", sort: "rating" }).map((item) => item.title)).toEqual(["Interstellar", "Manjummel Boys"]);
     expect(filterReviews(entries, { language: "Malayalam", sort: "oldest" }).map((item) => item.title)).toEqual(["Aavesham", "Manjummel Boys"]);
     expect(filterReviews(entries, { sort: "title" }).map((item) => item.title)).toEqual(["Aavesham", "Interstellar", "Manjummel Boys"]);
+    expect(filterReviews(entries, { sort: "rating-asc" }).map((item) => item.title)).toEqual(["Aavesham", "Manjummel Boys", "Interstellar"]);
+    expect(filterReviews(entries, { sort: "title-desc" }).map((item) => item.title)).toEqual(["Manjummel Boys", "Interstellar", "Aavesham"]);
+  });
+
+  it("sorts by release year in both directions", () => {
+    const withYears = [
+      entry({ title: "Older", year: 2022, rating: 7 }),
+      entry({ title: "Newer", year: 2026, rating: 8 }),
+      entry({ title: "Middle", year: 2024, rating: 9 }),
+      entry({ title: "Undated", year: null, rating: 10 }),
+    ];
+    expect(filterReviews(withYears, { sort: "year-desc" }).map((item) => item.title)).toEqual(["Newer", "Middle", "Older", "Undated"]);
+    expect(filterReviews(withYears, { sort: "year-asc" }).map((item) => item.title)).toEqual(["Undated", "Older", "Middle", "Newer"]);
   });
 
   it("prioritises favourites for the hero", () => {
@@ -112,6 +127,28 @@ describe("search and filters", () => {
     expect(averageRating(entries)).toBeCloseTo(8.83, 2);
     expect(siteStats(entries).topGenre).toBe("Drama");
     expect(siteStats(entries).reviewCount).toBe(3);
+  });
+});
+
+describe("upcoming radar", () => {
+  const films: UpcomingFilm[] = [
+    { id: "late", title: "Late", releaseDate: "2027-06-10", addedAt: "2026-01-03T00:00:00.000Z" },
+    { id: "tba", title: "TBA", releaseDate: "", addedAt: "2026-01-04T00:00:00.000Z" },
+    { id: "soon", title: "Soon", releaseDate: "2026-12-24", addedAt: "2026-01-01T00:00:00.000Z" },
+    { id: "mid", title: "Mid", releaseDate: "2027-01-21", addedAt: "2026-01-02T00:00:00.000Z" },
+  ];
+
+  it("orders upcoming films by nearest release date with TBA last", () => {
+    expect(sortUpcomingFilms(films).map((film) => film.id)).toEqual(["soon", "mid", "late", "tba"]);
+    expect(sortUpcomingFilms(films).map((film) => film.title)).not.toEqual(films.map((film) => film.title));
+  });
+
+  it("labels countdowns relative to a fixed day", () => {
+    expect(upcomingStatus("2026-12-18", "2026-12-18")).toMatchObject({ key: "released", label: "In cinemas" });
+    expect(upcomingStatus("2026-12-19", "2026-12-18")).toMatchObject({ key: "soon", label: "Tomorrow" });
+    expect(upcomingStatus("2026-12-24", "2026-12-18")).toMatchObject({ key: "soon", label: "In 6 days" });
+    expect(upcomingStatus("2027-06-10", "2026-12-18")).toMatchObject({ key: "upcoming", label: "Coming soon" });
+    expect(upcomingStatus("", "2026-12-18")).toMatchObject({ key: "unknown", label: "Date TBA" });
   });
 });
 

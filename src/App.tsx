@@ -16,6 +16,9 @@ import {
   loadSiteContent,
   randomRatedEntry,
   topLanguages,
+  sortUpcomingFilms,
+  upcomingStatus,
+  type ReviewSort,
 } from "./lib/content";
 import { backdropFor, generatedPoster } from "./lib/poster";
 import type { ReviewEntry, SiteContent, UpcomingFilm } from "./lib/types";
@@ -247,6 +250,7 @@ function Shelf({
 function UpcomingCard({ film }: { film: UpcomingFilm }) {
   const art = generatedPoster(film.title, film.year, film.id);
   const release = film.releaseDate ? formatDate(film.releaseDate) : film.year ? String(film.year) : "Coming soon";
+  const status = upcomingStatus(film.releaseDate);
   return (
     <article className="poster-card upcoming-card">
       <div className="poster-frame">
@@ -257,7 +261,7 @@ function UpcomingCard({ film }: { film: UpcomingFilm }) {
             {film.tmdbRating.toFixed(1)}
           </span>
         ) : null}
-        <span className="poster-soon">In cinemas</span>
+        <span className={`poster-soon upcoming-${status.key}`}>{status.label}</span>
       </div>
       <span className="poster-info">
         <span className="poster-title">{film.title}</span>
@@ -266,6 +270,92 @@ function UpcomingCard({ film }: { film: UpcomingFilm }) {
         </span>
       </span>
     </article>
+  );
+}
+
+function UpcomingShelf({ films }: { films: UpcomingFilm[] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const sorted = useMemo(() => sortUpcomingFilms(films), [films]);
+  const scrollBy = (direction: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({ left: direction * Math.max(300, track.clientWidth * 0.8), behavior: "smooth" });
+  };
+  if (sorted.length === 0) return null;
+  return (
+    <section className="shelf upcoming-shelf" aria-label="On the radar" data-testid="upcoming-shelf">
+      <div className="shelf-head">
+        <div className="shelf-title-wrap">
+          <span className="shelf-accent">Coming soon</span>
+          <h2>On the radar</h2>
+          <span className="shelf-count">{sorted.length} titles</span>
+        </div>
+        <div className="shelf-arrows">
+          <button type="button" onClick={() => scrollBy(-1)} aria-label="Scroll On the radar left">
+            <ChevronIcon direction="left" />
+          </button>
+          <button type="button" onClick={() => scrollBy(1)} aria-label="Scroll On the radar right">
+            <ChevronIcon direction="right" />
+          </button>
+        </div>
+      </div>
+      <div className="shelf-track upcoming-track" ref={trackRef}>
+        {sorted.map((film) => (
+          <UpcomingCard key={film.id} film={film} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function MovieMarquee({ entries, onOpen }: { entries: ReviewEntry[]; onOpen: (entry: ReviewEntry) => void }) {
+  const items = entries.slice(0, 16);
+  if (items.length < 3) return null;
+  const loop = [...items, ...items];
+  return (
+    <section className="movie-marquee" aria-label="Spotlight movie reel" data-testid="movie-marquee">
+      <div className="movie-marquee-head">
+        <span className="movie-marquee-title">
+          <span className="eyebrow">Spotlight reel</span>
+          <strong>Verdicts in motion</strong>
+        </span>
+        <span className="movie-marquee-hint">Hover or focus to pause — tap a poster to read the review</span>
+      </div>
+      <div className="movie-marquee-viewport">
+        <div className="movie-marquee-track">
+          {loop.map((entry, index) => {
+            const duplicate = index >= items.length;
+            const art = generatedPoster(entry.title, entry.year, entry.id);
+            return (
+              <button
+                key={`${entry.id}-${index}`}
+                type="button"
+                className="movie-marquee-item"
+                tabIndex={duplicate ? -1 : 0}
+                aria-hidden={duplicate || undefined}
+                aria-label={duplicate ? undefined : `Open review of ${entry.title}`}
+                onClick={() => onOpen(entry)}
+                data-testid={duplicate ? undefined : "marquee-item"}
+              >
+                <span className="marquee-poster">
+                  <PosterImage src={entry.posterUrl} fallback={art} alt="" />
+                  {entry.rating > 0 ? (
+                    <span className="marquee-score">
+                      <StarIcon size={10} />
+                      {formatRating(entry.rating)}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="marquee-meta">
+                  <strong>{entry.title}</strong>
+                  <small>{[entry.year, entry.language ? languageLabel(entry.language) : entry.genres[0]].filter(Boolean).join(" · ") || "Verdict"}</small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -631,7 +721,7 @@ export default function App() {
   const [year, setYear] = useState<number | "">("");
   const [genre, setGenre] = useState("");
   const [language, setLanguage] = useState("");
-  const [sort, setSort] = useState<"newest" | "oldest" | "rating" | "title">("newest");
+  const [sort, setSort] = useState<ReviewSort>("newest");
   const [selected, setSelected] = useState<ReviewEntry | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(60);
@@ -691,6 +781,13 @@ export default function App() {
     return picked;
   }, [entries, content.featuredIds]);
   const shelves = useMemo(() => buildShelves(entries), [entries]);
+  const marqueeEntries = useMemo(() => {
+    const pool = entries.filter((entry) => entry.rating > 0 || entry.favorite);
+    const source = pool.length >= 3 ? pool : entries;
+    return [...source]
+      .sort((a, b) => Number(b.favorite) - Number(a.favorite) || b.rating - a.rating || a.title.localeCompare(b.title))
+      .slice(0, 16);
+  }, [entries]);
   const genres = useMemo(() => allGenres(entries), [entries]);
   const languages = useMemo(() => allLanguages(entries), [entries]);
   const years = useMemo(() => allYears(entries), [entries]);
@@ -868,6 +965,7 @@ export default function App() {
             ) : (
               <>
                 <Hero entries={featured} onOpen={openReview} onBrowse={openReviews} onSurprise={surprise} />
+                <MovieMarquee entries={marqueeEntries} onOpen={openReview} />
                 <div className="home-stats">
                   <div className="home-stat">
                     <span className="home-stat-label">Titles in journal</span>
@@ -922,22 +1020,7 @@ export default function App() {
                       ranked={shelf.ranked ?? shelf.id === "top"}
                     />
                   ))}
-                  {content.upcoming.length > 0 ? (
-                    <section className="shelf" aria-label="On the radar">
-                      <div className="shelf-head">
-                        <div className="shelf-title-wrap">
-                          <span className="shelf-accent">Coming soon</span>
-                          <h2>On the radar</h2>
-                          <span className="shelf-count">{content.upcoming.length} titles</span>
-                        </div>
-                      </div>
-                      <div className="shelf-track upcoming-track">
-                        {content.upcoming.map((film) => (
-                          <UpcomingCard key={film.id} film={film} />
-                        ))}
-                      </div>
-                    </section>
-                  ) : null}
+                  {content.upcoming.length > 0 ? <UpcomingShelf films={content.upcoming} /> : null}
                 </div>
               </>
             )}
@@ -1010,11 +1093,15 @@ export default function App() {
                   </label>
                   <label>
                     Sort
-                    <select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}>
+                    <select value={sort} onChange={(event) => setSort(event.target.value as ReviewSort)} data-testid="site-sort">
                       <option value="newest">Newest first</option>
                       <option value="oldest">Oldest first</option>
                       <option value="rating">Highest rated</option>
+                      <option value="rating-asc">Lowest rated</option>
+                      <option value="year-desc">Newest release year</option>
+                      <option value="year-asc">Oldest release year</option>
                       <option value="title">Title A–Z</option>
+                      <option value="title-desc">Title Z–A</option>
                     </select>
                   </label>
                   <button type="button" className="btn mini surprise-btn" onClick={surprise}>

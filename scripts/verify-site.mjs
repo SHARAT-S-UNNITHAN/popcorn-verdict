@@ -69,6 +69,9 @@ await page.locator(".hero").waitFor();
 // Home: hero + shelves + poster cards.
 assert.ok((await page.locator(".shelf").count()) >= 3, "expected several shelves");
 assert.ok((await page.locator(".poster-card").count()) >= 10, "expected poster cards on home");
+await page.locator(".movie-marquee").waitFor();
+assert.ok((await page.locator('[data-testid="marquee-item"]').count()) >= 3, "expected spotlight marquee items");
+assert.match(await page.locator(".movie-marquee-track").evaluate((el) => getComputedStyle(el).animationName), /marquee-drift/i);
 await page.locator(".poster-card").first().waitFor();
 await page.locator(".hero").hover();
 await page.waitForTimeout(250);
@@ -112,9 +115,14 @@ const yearFilteredCount = await page.locator(".poster-grid .poster-card").count(
 assert.ok(yearFilteredCount >= 10, `expected 2025 reviews, got ${yearFilteredCount}`);
 assert.match(await page.locator(".reviews-heading p").innerText(), /^[0-9,]+ of 3119 titles$/);
 await page.locator(".quick-filter-row .chip", { hasText: "All years" }).click();
+assert.ok((await page.locator(".select-row select").nth(1).locator("option").count()) >= 8, "expected richer sort options");
 await page.locator(".select-row select").nth(1).selectOption("rating");
 const firstTitle = await page.locator(".poster-grid .poster-card .poster-title").first().innerText();
 assert.equal(firstTitle, "Interstellar");
+await page.locator(".select-row select").nth(1).selectOption("rating-asc");
+const lowestTitle = await page.locator(".poster-grid .poster-card .poster-title").first().innerText();
+assert.notEqual(lowestTitle, "Interstellar", "lowest rated sort should change the first card");
+await page.locator(".select-row select").nth(1).selectOption("rating");
 
 // Shared review deep link opens the review directly.
 const deepPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -134,6 +142,11 @@ await page.getByRole("button", { name: "Close about" }).click();
 await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "Home" }).click();
 await page.locator(".upcoming-track").waitFor();
 assert.ok((await page.locator(".upcoming-card").count()) >= 3);
+assert.ok((await page.locator(".upcoming-shelf").innerText()).includes("On the radar"));
+assert.equal(await page.locator(".upcoming-shelf .shelf-arrows button").count(), 2, "upcoming shelf has scroll arrows");
+assert.match(await page.locator(".upcoming-card .poster-soon").first().innerText(), /in \d+ days|tomorrow|in cinemas/i);
+const upcomingTitles = await page.locator(".upcoming-card .poster-title").allInnerTexts();
+assert.ok(upcomingTitles.length >= 3);
 
 // Mobile layout smoke test.
 await page.setViewportSize({ width: 390, height: 844 });
