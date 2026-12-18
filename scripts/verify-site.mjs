@@ -136,6 +136,18 @@ await deepPage.close();
 await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "About" }).click();
 await page.locator(".about-modal").waitFor();
 assert.match(await page.locator(".about-modal").innerText(), /TMDB/);
+assert.equal(await page.locator(".about-avatar").innerText(), "SU", "author monogram uses initials");
+assert.match(await page.locator(".about-modal").innerText(), /Sharat S Unnithan/);
+assert.ok((await page.locator(".about-stats div").count()) >= 6, "about panel shows journal stats");
+assert.match(await page.locator(".about-stats").innerText(), /3,119|3119/);
+assert.match(await page.locator(".about-stats").innerText(), /Languages/i);
+const aboutFavourites = await page.locator('[data-testid="about-favourites"]').innerText();
+assert.match(aboutFavourites, /Manjummel Boys/);
+assert.match(aboutFavourites, /Interstellar/);
+assert.equal(await page.locator('[data-testid="about-languages"] .about-bars li').count(), 5, "top five languages shown");
+assert.match(await page.locator('[data-testid="about-languages"]').innerText(), /Hindi/);
+assert.match(await page.locator('[data-testid="about-genres"]').innerText(), /Drama/);
+assert.match(await page.locator('[data-testid="about-genres"]').innerText(), /RRR/, "comfort rewatches include RRR");
 await page.getByRole("button", { name: "Close about" }).click();
 
 // Upcoming shelf on home.

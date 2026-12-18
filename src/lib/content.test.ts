@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  aboutProfile,
   allYears,
   averageRating,
   buildShelves,
@@ -127,6 +128,37 @@ describe("search and filters", () => {
     expect(averageRating(entries)).toBeCloseTo(8.83, 2);
     expect(siteStats(entries).topGenre).toBe("Drama");
     expect(siteStats(entries).reviewCount).toBe(3);
+  });
+});
+
+describe("about profile", () => {
+  it("summarises taste from the catalogue", () => {
+    const sample = [
+      entry({ title: "Manjummel Boys", genres: ["Thriller", "Drama"], language: "Malayalam", rating: 9, watchedDate: "2026-03-01", favorite: true }),
+      entry({ title: "Aavesham", genres: ["Comedy", "Action"], language: "Malayalam", rating: 8, watchedDate: "2026-02-01" }),
+      entry({ title: "Interstellar", genres: ["Sci-Fi", "Drama"], language: "English", rating: 9.5, watchedDate: "2025-12-01", favorite: true }),
+      entry({ title: "Drishyam", language: "Malayalam", genres: ["Crime", "Thriller"], rating: 8.5, rewatch: true, watchedDate: "2026-04-01" }),
+    ];
+    const profile = aboutProfile(sample);
+    expect(profile.reviewCount).toBe(4);
+    expect(profile.languageCount).toBe(2);
+    expect(profile.favoriteFilms.map((item) => item.title)).toEqual(["Interstellar", "Manjummel Boys"]);
+    expect(profile.rewatches.map((item) => item.title)).toEqual(["Drishyam"]);
+    expect(profile.topLanguages[0]).toMatchObject({ language: "Malayalam", count: 3 });
+    expect(profile.topLanguages[0].share).toBeCloseTo(0.75, 2);
+    expect(profile.topGenres[0]).toEqual({ genre: "Drama", count: 2 });
+    expect(profile.highestRatedCount).toBe(2);
+    expect(profile.latestWatched).toBe("2026-04-01");
+    expect(profile.averageRating).toBeCloseTo(8.75, 2);
+  });
+
+  it("handles an empty catalogue safely", () => {
+    const profile = aboutProfile([]);
+    expect(profile.reviewCount).toBe(0);
+    expect(profile.averageRating).toBe(0);
+    expect(profile.topLanguages).toEqual([]);
+    expect(profile.favoriteFilms).toEqual([]);
+    expect(profile.latestWatched).toBe("");
   });
 });
 

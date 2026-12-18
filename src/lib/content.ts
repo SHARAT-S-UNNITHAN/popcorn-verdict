@@ -379,6 +379,61 @@ export function siteStats(entries: ReviewEntry[]): SiteStats {
   };
 }
 
+export interface AboutProfile {
+  reviewCount: number;
+  languageCount: number;
+  genreCount: number;
+  averageRating: number;
+  highestRatedCount: number;
+  rewatchCount: number;
+  favoriteCount: number;
+  favoriteFilms: ReviewEntry[];
+  rewatches: ReviewEntry[];
+  topLanguages: { language: string; count: number; share: number }[];
+  topGenres: { genre: string; count: number }[];
+  latestWatched: string;
+}
+
+/** Taste snapshot derived from the catalogue, used by the public About panel. */
+export function aboutProfile(entries: ReviewEntry[]): AboutProfile {
+  const languages = new Map<string, number>();
+  const genres = new Map<string, number>();
+  const favoriteFilms: ReviewEntry[] = [];
+  const rewatches: ReviewEntry[] = [];
+  let highestRatedCount = 0;
+  let latestWatched = "";
+  for (const entry of entries) {
+    if (entry.language) languages.set(entry.language, (languages.get(entry.language) ?? 0) + 1);
+    for (const genre of entry.genres) genres.set(genre, (genres.get(genre) ?? 0) + 1);
+    if (entry.favorite) favoriteFilms.push(entry);
+    if (entry.rewatch) rewatches.push(entry);
+    if (entry.rating >= 9) highestRatedCount += 1;
+    if (entry.watchedDate && entry.watchedDate > latestWatched) latestWatched = entry.watchedDate;
+  }
+  const byRating = (a: ReviewEntry, b: ReviewEntry) => b.rating - a.rating || a.title.localeCompare(b.title);
+  const totalLanguages = [...languages.values()].reduce((sum, count) => sum + count, 0);
+  return {
+    reviewCount: entries.length,
+    languageCount: languages.size,
+    genreCount: genres.size,
+    averageRating: averageRating(entries),
+    highestRatedCount,
+    rewatchCount: rewatches.length,
+    favoriteCount: favoriteFilms.length,
+    favoriteFilms: [...favoriteFilms].sort(byRating),
+    rewatches: [...rewatches].sort(byRating),
+    topLanguages: [...languages.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 5)
+      .map(([language, count]) => ({ language, count, share: totalLanguages ? count / totalLanguages : 0 })),
+    topGenres: [...genres.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 6)
+      .map(([genre, count]) => ({ genre, count })),
+    latestWatched,
+  };
+}
+
 export function languageLabel(code: string): string {
   const map: Record<string, string> = {
     ml: "Malayalam",

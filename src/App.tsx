@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import tmdbLogo from "./assets/tmdb-logo.svg";
 import {
   EMPTY_CONTENT,
+  aboutProfile,
   allGenres,
   allLanguages,
   allYears,
@@ -659,6 +660,15 @@ function ReviewModal({ entry, onClose }: { entry: ReviewEntry; onClose: () => vo
 }
 
 function AboutModal({ content, onClose }: { content: SiteContent; onClose: () => void }) {
+  const profile = useMemo(() => aboutProfile(content.entries), [content.entries]);
+  const author = content.site.author.trim() || "Sharat S Unnithan";
+  const words = author.split(/\s+/).filter(Boolean);
+  const initials =
+    words.length > 1
+      ? `${(words[0].match(/\w/)?.[0] ?? "").toUpperCase()}${(words[words.length - 1].match(/\w/)?.[0] ?? "").toUpperCase()}`
+      : words[0]?.slice(0, 2).toUpperCase() || "PV";
+  const latest = profile.latestWatched ? formatDate(profile.latestWatched) : "";
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -666,35 +676,147 @@ function AboutModal({ content, onClose }: { content: SiteContent; onClose: () =>
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="About Popcorn Verdict" onClick={onClose}>
-      <div className="about-modal" onClick={(event) => event.stopPropagation()}>
+      <div className="about-modal" data-testid="about-modal" onClick={(event) => event.stopPropagation()}>
         <button type="button" className="modal-close dark" onClick={onClose} aria-label="Close about">
           <CloseIcon />
         </button>
-        <span className="eyebrow">About this journal</span>
-        <h2>{content.site.title}</h2>
-        {content.site.tagline ? <p className="about-tagline">{content.site.tagline}</p> : null}
+        <header className="about-hero">
+          <div className="about-avatar" aria-hidden="true">
+            {initials}
+          </div>
+          <div className="about-hero-text">
+            <span className="eyebrow">About this journal</span>
+            <h2>{content.site.title}</h2>
+            {content.site.tagline ? <p className="about-tagline">{content.site.tagline}</p> : null}
+            <p className="about-byline">
+              Written &amp; curated by <strong>{author}</strong>
+              {latest ? <span>Latest verdict {latest}</span> : null}
+            </p>
+          </div>
+        </header>
+
         <p className="about-bio">{content.site.bio || "Movie reviews, ratings and recommendations."}</p>
-        <div className="about-stats">
+
+        <div className="about-stats" aria-label="Journal at a glance">
           <div>
-            <strong>{content.entries.length}</strong>
-            <span>Reviews</span>
+            <strong>{profile.reviewCount.toLocaleString("en-IN")}</strong>
+            <span>Films reviewed</span>
           </div>
           <div>
-            <strong>{averageRating(content.entries) ? averageRating(content.entries).toFixed(1) : "—"}</strong>
-            <span>Average score</span>
+            <strong>{profile.languageCount}</strong>
+            <span>Languages</span>
+          </div>
+          <div>
+            <strong>{profile.averageRating ? profile.averageRating.toFixed(1) : "-"}</strong>
+            <span>Avg score</span>
+          </div>
+          <div>
+            <strong>{profile.highestRatedCount.toLocaleString("en-IN")}</strong>
+            <span>9+ scores</span>
+          </div>
+          <div>
+            <strong>{profile.rewatchCount}</strong>
+            <span>Rewatches</span>
           </div>
           <div>
             <strong>{content.upcoming.length}</strong>
-            <span>On the radar</span>
+            <span>On radar</span>
           </div>
         </div>
-        {content.site.author ? (
-          <p className="about-author">
-            Written by <strong>{content.site.author}</strong>
-          </p>
+
+        {profile.favoriteFilms.length > 0 ? (
+          <section className="about-block" data-testid="about-favourites">
+            <div className="about-block-head">
+              <span className="eyebrow">All-time favourites</span>
+              <small>
+                {profile.favoriteCount} {profile.favoriteCount === 1 ? "film" : "films"} with a permanent place
+              </small>
+            </div>
+            <div className="about-favourites">
+              {profile.favoriteFilms.slice(0, 3).map((entry) => (
+                <article key={entry.id} className="about-favourite">
+                  <div className="about-favourite-poster">
+                    <PosterImage
+                      src={entry.posterUrl}
+                      fallback={generatedPoster(entry.title, entry.year, entry.id)}
+                      alt={`${entry.title} poster`}
+                    />
+                  </div>
+                  <div className="about-favourite-info">
+                    <strong>{entry.title}</strong>
+                    <small>{[entry.year, entry.language ? languageLabel(entry.language) : null].filter(Boolean).join(" / ")}</small>
+                    {entry.rating > 0 ? (
+                      <span className="about-favourite-score">
+                        <StarIcon size={10} /> {formatRating(entry.rating)}
+                      </span>
+                    ) : null}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
         ) : null}
+
+        <div className="about-taste-grid">
+          {profile.topLanguages.length > 0 ? (
+            <section className="about-block about-languages" data-testid="about-languages">
+              <div className="about-block-head">
+                <span className="eyebrow">Most-watched languages</span>
+              </div>
+              <ul className="about-bars">
+                {profile.topLanguages.map((item) => (
+                  <li key={item.language}>
+                    <div className="about-bar-label">
+                      <span>{languageLabel(item.language)}</span>
+                      <small>{item.count.toLocaleString("en-IN")}</small>
+                    </div>
+                    <div className="about-bar" aria-hidden="true">
+                      <span style={{ width: `${Math.max(4, Math.round(item.share * 100))}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {profile.topGenres.length > 0 || profile.rewatches.length > 0 ? (
+            <section className="about-block about-genres" data-testid="about-genres">
+              {profile.topGenres.length > 0 ? (
+                <>
+                  <div className="about-block-head">
+                    <span className="eyebrow">Signature genres</span>
+                  </div>
+                  <div className="about-chips">
+                    {profile.topGenres.map((item) => (
+                      <span key={item.genre} className="about-chip">
+                        {item.genre}
+                        <small>{item.count.toLocaleString("en-IN")}</small>
+                      </span>
+                    ))}
+                  </div>
+                </>
+              ) : null}
+              {profile.rewatches.length > 0 ? (
+                <>
+                  <div className="about-block-head about-rewatch-head">
+                    <span className="eyebrow">Comfort rewatches</span>
+                  </div>
+                  <div className="about-chips about-chips-plain">
+                    {profile.rewatches.map((entry) => (
+                      <span key={entry.id} className="about-chip about-chip-soft">
+                        {entry.title}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              ) : null}
+            </section>
+          ) : null}
+        </div>
+
         {content.site.links.length > 0 ? (
           <div className="about-links">
             {content.site.links.map((link) => (
